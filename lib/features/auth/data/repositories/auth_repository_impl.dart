@@ -138,6 +138,16 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<UserProfile> updateUserProfile(UserProfile profile) async {
+    try {
+      final model = UserProfileModel.fromEntity(profile);
+      return await _remote.upsertUserProfile(model);
+    } catch (error) {
+      throw _mapInfraError(error);
+    }
+  }
+
+  @override
   Future<void> signInWithGoogle() async {
     try {
       await _remote.signInWithGoogle();

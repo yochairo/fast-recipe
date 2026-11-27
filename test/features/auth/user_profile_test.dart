@@ -11,12 +11,12 @@ void main() {
       expect(user.preferences, isEmpty);
     });
 
-    test('UserProfileModel fromRemote maps SQL usuarios schema correctly', () {
+    test('UserProfileModel fromRemote maps SQL users schema correctly', () {
       final remoteJson = {
-        'id_usuario': 'uuid-456',
-        'id_rol': 1,
-        'preferencias': {'vegetarian': true},
-        'activo': true,
+        'id': 'uuid-456',
+        'role_id': 1,
+        'preferences': {'vegetarian': true},
+        'is_active': true,
       };
 
       final model = UserProfileModel.fromRemote(
@@ -42,11 +42,11 @@ void main() {
 
       final map = model.toRemoteMap();
 
-      expect(map['id_usuario'], 'uuid-789');
-      expect(map['id_rol'], 1);
-      expect(map['preferencias'], {'spicy': false});
-      expect(map['activo'], true);
-      expect(map['usu_cre'], 'user@example.com');
+      expect(map['id'], 'uuid-789');
+      expect(map['role_id'], 1);
+      expect(map['preferences'], {'spicy': false});
+      expect(map['is_active'], true);
+      expect(map['created_by'], 'user@example.com');
     });
   });
 }

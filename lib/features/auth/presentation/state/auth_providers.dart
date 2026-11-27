@@ -10,6 +10,7 @@ import '../../domain/usecases/sign_in_with_email_use_case.dart';
 import '../../domain/usecases/sign_in_with_google_use_case.dart';
 import '../../domain/usecases/sign_out_use_case.dart';
 import '../../domain/usecases/sign_up_with_email_use_case.dart';
+import '../../domain/usecases/update_user_profile_use_case.dart';
 import '../../domain/usecases/watch_auth_state_use_case.dart';
 
 final authRemoteDataSourceProvider = Provider<AuthRemoteDataSource>((ref) {
@@ -42,6 +43,11 @@ final signInWithGoogleUseCaseProvider = Provider<SignInWithGoogleUseCase>((ref) 
   return SignInWithGoogleUseCase(ref.watch(authRepositoryProvider));
 });
 
+final updateUserProfileUseCaseProvider =
+    Provider<UpdateUserProfileUseCase>((ref) {
+  return UpdateUserProfileUseCase(ref.watch(authRepositoryProvider));
+});
+
 final signOutUseCaseProvider = Provider<SignOutUseCase>((ref) {
   return SignOutUseCase(ref.watch(authRepositoryProvider));
 });
@@ -56,7 +62,7 @@ final authNotifierProvider =
 class AuthNotifier extends AsyncNotifier<UserProfile?> {
   @override
   Future<UserProfile?> build() async {
-    return ref.watch(getCurrentUserUseCaseProvider).call();
+    return ref.watch(authStateChangesProvider.future);
   }
 
   Future<void> signInWithEmail({
@@ -72,17 +78,27 @@ class AuthNotifier extends AsyncNotifier<UserProfile?> {
     });
   }
 
-  Future<void> signUpWithEmail({
+  Future<bool> signUpWithEmail({
     required String email,
     required String password,
   }) async {
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() async {
-      return ref.read(signUpWithEmailUseCaseProvider).call(
+    try {
+      final profile = await ref.read(signUpWithEmailUseCaseProvider).call(
             email: email,
             password: password,
           );
-    });
+      final current = await ref.read(getCurrentUserUseCaseProvider).call();
+      if (current != null) {
+        state = AsyncValue.data(profile);
+        return false;
+      }
+      state = const AsyncValue.data(null);
+      return true;
+    } catch (error, stackTrace) {
+      state = AsyncValue.error(error, stackTrace);
+      return false;
+    }
   }
 
   Future<void> signInWithGoogle() async {
@@ -93,6 +109,13 @@ class AuthNotifier extends AsyncNotifier<UserProfile?> {
     });
   }
 
+  Future<UserProfile> updateProfile(UserProfile profile) async {
+    final updated =
+        await ref.read(updateUserProfileUseCaseProvider).call(profile);
+    state = AsyncValue.data(updated);
+    return updated;
+  }
+
   Future<void> signOut() async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
@@ -101,4 +124,3 @@ class AuthNotifier extends AsyncNotifier<UserProfile?> {
     });
   }
 }
-

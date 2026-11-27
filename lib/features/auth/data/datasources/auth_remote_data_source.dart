@@ -39,9 +39,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<UserProfileModel?> getUserProfile(String userId) async {
     final response = await _client
-        .from('usuarios')
+        .from('users')
         .select()
-        .eq('id_usuario', userId)
+        .eq('id', userId)
         .maybeSingle();
 
     if (response == null) {
@@ -59,7 +59,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<UserProfileModel> upsertUserProfile(UserProfileModel model) async {
     final payload = model.toRemoteMap();
     final response = await _client
-        .from('usuarios')
+        .from('users')
         .upsert(payload)
         .select()
         .single();

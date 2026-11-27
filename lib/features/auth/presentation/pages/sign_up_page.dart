@@ -33,10 +33,16 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    await ref.read(authNotifierProvider.notifier).signUpWithEmail(
-          email: _emailController.text.trim(),
-          password: _passwordController.text,
-        );
+    final needsConfirmation =
+        await ref.read(authNotifierProvider.notifier).signUpWithEmail(
+              email: _emailController.text.trim(),
+              password: _passwordController.text,
+            );
+
+    if (!mounted) return;
+    if (needsConfirmation) {
+      _showConfirmationDialog(context, _emailController.text.trim());
+    }
   }
 
   void _showConfirmationDialog(BuildContext context, String email) {
@@ -115,7 +121,11 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
         },
         data: (user) {
           if (user != null) {
-            _showConfirmationDialog(context, _emailController.text.trim());
+            if (Navigator.canPop(context)) {
+              Navigator.popUntil(context, (route) => route.isFirst);
+            } else {
+              Navigator.pushReplacementNamed(context, '/');
+            }
           }
         },
       );

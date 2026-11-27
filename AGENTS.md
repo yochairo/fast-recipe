@@ -297,7 +297,7 @@ Follow this exact order — do not skip:
 ### 10.1 New feature scaffold
 
 ```
-You are working in the `fast_recipe` Flutter repo. Read AGENTS.md before
+You are working in the `fast_recipe ` Flutter repo. Read AGENTS.md before
 generating anything.
 
 Task: scaffold a new feature called <name> for <one-sentence purpose>.
