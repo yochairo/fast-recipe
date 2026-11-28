@@ -24,14 +24,21 @@ class RecipeGenerationResultModel extends RecipeGenerationResult {
         ? rawIngredients.map((e) => e.toString()).toList()
         : const <String>[];
 
+    final rawExceptions = map['exceptions']?.toString().trim() ?? '';
+    final exceptions = rawExceptions.toLowerCase() == 'null'
+        ? ''
+        : rawExceptions;
+    final rawNotes = map['notes']?.toString().trim() ?? '';
+    final notes = rawNotes.toLowerCase() == 'null' ? '' : rawNotes;
+
     return RecipeGenerationResultModel(
       sessionId: (map['session_id'] ?? '').toString(),
       turnCount: (map['turn_count'] as num?)?.toInt() ?? 1,
       remainingTurns: (map['remaining_turns'] as num?)?.toInt() ?? 0,
-      exceptions: (map['exceptions'] ?? '').toString(),
+      exceptions: exceptions,
       detectedIngredients: detectedIngredients,
       recipe: recipe,
-      notes: (map['notes'] ?? '').toString(),
+      notes: notes,
     );
   }
 
