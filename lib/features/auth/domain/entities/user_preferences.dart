@@ -66,11 +66,11 @@ class UserPreferences extends Equatable {
 
   @override
   List<Object?> get props => [
-        favoriteCuisines,
-        allergies,
-        dietType,
-        cookingLevel,
-        dislikedIngredients,
-        onboardingCompleted,
-      ];
+    favoriteCuisines,
+    allergies,
+    dietType,
+    cookingLevel,
+    dislikedIngredients,
+    onboardingCompleted,
+  ];
 }

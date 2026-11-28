@@ -33,11 +33,12 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final needsConfirmation =
-        await ref.read(authNotifierProvider.notifier).signUpWithEmail(
-              email: _emailController.text.trim(),
-              password: _passwordController.text,
-            );
+    final needsConfirmation = await ref
+        .read(authNotifierProvider.notifier)
+        .signUpWithEmail(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        );
 
     if (!mounted) return;
     if (needsConfirmation) {
@@ -135,9 +136,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
 
     return Scaffold(
       backgroundColor: colors.background,
-      appBar: AppBar(
-        title: const Text('Crear Cuenta'),
-      ),
+      appBar: AppBar(title: const Text('Crear Cuenta')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
@@ -158,10 +157,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                 const SizedBox(height: 8),
                 Text(
                   'Crea una cuenta para guardar tus recetas y preferencias.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: colors.secondary,
-                  ),
+                  style: TextStyle(fontSize: 14, color: colors.secondary),
                 ),
                 const SizedBox(height: 32),
                 TextFormField(
@@ -303,4 +299,3 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
     );
   }
 }
-

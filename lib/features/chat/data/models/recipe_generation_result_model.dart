@@ -41,11 +41,13 @@ class RecipeGenerationResultModel extends RecipeGenerationResult {
     if (rawIngredients is List) {
       for (final item in rawIngredients) {
         if (item is Map<String, dynamic>) {
-          ingredients.add(RecipeIngredient(
-            name: (item['name'] ?? '').toString(),
-            amount: (item['amount'] ?? '').toString(),
-            notes: item['notes']?.toString(),
-          ));
+          ingredients.add(
+            RecipeIngredient(
+              name: (item['name'] ?? '').toString(),
+              amount: (item['amount'] ?? '').toString(),
+              notes: item['notes']?.toString(),
+            ),
+          );
         }
       }
     }
@@ -77,12 +79,13 @@ class RecipeGenerationResultModel extends RecipeGenerationResult {
     List<RecipeIngredient> ingredients,
   ) {
     return ingredients
-        .map((ing) => <String, dynamic>{
-              'name': ing.name,
-              'amount': ing.amount,
-              if (ing.notes != null && ing.notes!.isNotEmpty)
-                'notes': ing.notes,
-            })
+        .map(
+          (ing) => <String, dynamic>{
+            'name': ing.name,
+            'amount': ing.amount,
+            if (ing.notes != null && ing.notes!.isNotEmpty) 'notes': ing.notes,
+          },
+        )
         .toList();
   }
 

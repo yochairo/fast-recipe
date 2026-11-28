@@ -11,10 +11,7 @@ import '../../../chat/domain/entities/recipe_generation_request.dart';
 import '../../../chat/presentation/state/chat_providers.dart';
 
 class FeedView extends ConsumerStatefulWidget {
-  const FeedView({
-    super.key,
-    required this.onNavigateToTab,
-  });
+  const FeedView({super.key, required this.onNavigateToTab});
 
   final ValueChanged<int> onNavigateToTab;
 
@@ -55,18 +52,19 @@ class _FeedViewState extends ConsumerState<FeedView> {
     final filteredRecipes = _query.isEmpty
         ? allRecipes.take(5).toList()
         : allRecipes
-            .where((r) =>
-                r.title.toLowerCase().contains(_query) ||
-                r.description.toLowerCase().contains(_query))
-            .take(5)
-            .toList();
+              .where(
+                (r) =>
+                    r.title.toLowerCase().contains(_query) ||
+                    r.description.toLowerCase().contains(_query),
+              )
+              .take(5)
+              .toList();
 
     return Scaffold(
       backgroundColor: colors.background,
       body: SafeArea(
         child: RefreshIndicator(
-          onRefresh: () =>
-              ref.read(calendarRecipesProvider.notifier).refresh(),
+          onRefresh: () => ref.read(calendarRecipesProvider.notifier).refresh(),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
             children: [
@@ -142,8 +140,7 @@ class _FeedViewState extends ConsumerState<FeedView> {
                       recipe: recipe,
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) =>
-                              SavedRecipeDetailPage(recipe: recipe),
+                          builder: (_) => SavedRecipeDetailPage(recipe: recipe),
                         ),
                       ),
                     ),
@@ -158,10 +155,7 @@ class _FeedViewState extends ConsumerState<FeedView> {
 }
 
 class _GreetingHeader extends StatelessWidget {
-  const _GreetingHeader({
-    required this.name,
-    required this.l10n,
-  });
+  const _GreetingHeader({required this.name, required this.l10n});
 
   final String name;
   final AppLocalizations l10n;
@@ -184,10 +178,7 @@ class _GreetingHeader extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           l10n.homeSubtitle,
-          style: TextStyle(
-            fontSize: 14,
-            color: colors.secondary,
-          ),
+          style: TextStyle(fontSize: 14, color: colors.secondary),
         ),
       ],
     );
@@ -248,10 +239,7 @@ class _SearchField extends StatelessWidget {
 }
 
 class _HeroGeneratorCard extends StatelessWidget {
-  const _HeroGeneratorCard({
-    required this.l10n,
-    required this.onTap,
-  });
+  const _HeroGeneratorCard({required this.l10n, required this.onTap});
 
   final AppLocalizations l10n;
   final VoidCallback onTap;
@@ -341,17 +329,15 @@ class _HeroGeneratorCard extends StatelessWidget {
 }
 
 class _QuickIdeasStrip extends StatelessWidget {
-  const _QuickIdeasStrip({
-    required this.l10n,
-    required this.onPresetSelected,
-  });
+  const _QuickIdeasStrip({required this.l10n, required this.onPresetSelected});
 
   final AppLocalizations l10n;
   final void Function({
     PrepTimeOption? prepTime,
     ChefStyleOption? chefStyle,
     MealTypeOption? mealType,
-  }) onPresetSelected;
+  })
+  onPresetSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -360,9 +346,9 @@ class _QuickIdeasStrip extends StatelessWidget {
         icon: Icons.bolt_rounded,
         label: l10n.timeUnder15,
         onTap: () => onPresetSelected(
-              prepTime: PrepTimeOption.under15,
-              chefStyle: ChefStyleOption.quick,
-            ),
+          prepTime: PrepTimeOption.under15,
+          chefStyle: ChefStyleOption.quick,
+        ),
       ),
       (
         icon: Icons.eco_outlined,
@@ -454,10 +440,7 @@ class _QuickIdeaCard extends StatelessWidget {
 }
 
 class _RecentRecipeCard extends StatelessWidget {
-  const _RecentRecipeCard({
-    required this.recipe,
-    required this.onTap,
-  });
+  const _RecentRecipeCard({required this.recipe, required this.onTap});
 
   final SavedRecipe recipe;
   final VoidCallback onTap;
@@ -510,10 +493,7 @@ class _RecentRecipeCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     '$totalMin min · ${recipe.servings} pax',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: colors.secondary,
-                    ),
+                    style: TextStyle(fontSize: 12, color: colors.secondary),
                   ),
                 ],
               ),
@@ -527,10 +507,7 @@ class _RecentRecipeCard extends StatelessWidget {
 }
 
 class _EmptyRecipesCard extends StatelessWidget {
-  const _EmptyRecipesCard({
-    required this.l10n,
-    required this.onTap,
-  });
+  const _EmptyRecipesCard({required this.l10n, required this.onTap});
 
   final AppLocalizations l10n;
   final VoidCallback onTap;
@@ -570,10 +547,7 @@ class _EmptyRecipesCard extends StatelessWidget {
             Text(
               l10n.homeEmptyRecipesSubtitle,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                color: colors.secondary,
-              ),
+              style: TextStyle(fontSize: 13, color: colors.secondary),
             ),
           ],
         ),

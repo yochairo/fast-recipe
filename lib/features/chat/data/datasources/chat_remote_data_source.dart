@@ -27,12 +27,14 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
   ChatRemoteDataSourceImpl({
     required SupabaseClient supabaseClient,
     required String baseUrl,
-  })  : _supabase = supabaseClient,
-        _dio = dio_pkg.Dio(dio_pkg.BaseOptions(
-          baseUrl: baseUrl,
-          connectTimeout: const Duration(seconds: 30),
-          receiveTimeout: const Duration(seconds: 120),
-        ));
+  }) : _supabase = supabaseClient,
+       _dio = dio_pkg.Dio(
+         dio_pkg.BaseOptions(
+           baseUrl: baseUrl,
+           connectTimeout: const Duration(seconds: 30),
+           receiveTimeout: const Duration(seconds: 120),
+         ),
+       );
 
   final SupabaseClient _supabase;
   final dio_pkg.Dio _dio;
@@ -54,10 +56,7 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
 
     final response = await _dio.post<Map<String, dynamic>>(
       '/recipes/generate/text',
-      data: {
-        'session_id': sessionId,
-        'prompt': prompt,
-      },
+      data: {'session_id': sessionId, 'prompt': prompt},
       options: dio_pkg.Options(
         headers: {
           'Authorization': 'Bearer $token',
@@ -89,11 +88,7 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
     final response = await _dio.post<Map<String, dynamic>>(
       '/recipes/generate',
       data: formData,
-      options: dio_pkg.Options(
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
-      ),
+      options: dio_pkg.Options(headers: {'Authorization': 'Bearer $token'}),
     );
 
     return _parseResponse(response);
@@ -112,8 +107,9 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
     await _supabase.from('recipes').insert({
       'user_id': user.id,
       'title': recipe.title,
-      'ingredients':
-          RecipeGenerationResultModel.ingredientsToRemoteList(recipe.ingredients),
+      'ingredients': RecipeGenerationResultModel.ingredientsToRemoteList(
+        recipe.ingredients,
+      ),
       'recipes': RecipeGenerationResultModel.recipeToRemoteMap(recipe),
       'recipe_language': languageCode,
       'is_public': false,

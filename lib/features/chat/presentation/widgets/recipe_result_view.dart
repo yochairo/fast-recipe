@@ -149,8 +149,11 @@ class _RecipeResultViewState extends ConsumerState<RecipeResultView> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.info_outline_rounded,
-                      size: 18, color: colors.secondary),
+                  Icon(
+                    Icons.info_outline_rounded,
+                    size: 18,
+                    color: colors.secondary,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -267,7 +270,8 @@ class _RecipeCard extends StatelessWidget {
                   children: [
                     _MetaChip(
                       icon: Icons.schedule_rounded,
-                      label: '${recipe.prepTimeMinutes + recipe.cookTimeMinutes} min',
+                      label:
+                          '${recipe.prepTimeMinutes + recipe.cookTimeMinutes} min',
                     ),
                     _MetaChip(
                       icon: Icons.restaurant_rounded,
@@ -292,8 +296,11 @@ class _RecipeCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.shopping_cart_outlined,
-                          size: 18, color: colors.accent),
+                      Icon(
+                        Icons.shopping_cart_outlined,
+                        size: 18,
+                        color: colors.accent,
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         'Ingredientes',
@@ -369,8 +376,11 @@ class _RecipeCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.format_list_numbered_rounded,
-                          size: 18, color: colors.primary),
+                      Icon(
+                        Icons.format_list_numbered_rounded,
+                        size: 18,
+                        color: colors.primary,
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         'Instrucciones',
@@ -441,8 +451,11 @@ class _RecipeCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.lightbulb_outline_rounded,
-                            size: 18, color: colors.accent),
+                        Icon(
+                          Icons.lightbulb_outline_rounded,
+                          size: 18,
+                          color: colors.accent,
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           'Tips',
@@ -461,9 +474,13 @@ class _RecipeCard extends StatelessWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('💡 ',
-                                style: TextStyle(
-                                    fontSize: 13, color: colors.accent)),
+                            Text(
+                              '💡 ',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: colors.accent,
+                              ),
+                            ),
                             Expanded(
                               child: Text(
                                 tip,
@@ -584,8 +601,8 @@ class _ResultActions extends StatelessWidget {
                 isSaving
                     ? l10n.savingRecipeButton
                     : (isSaved
-                        ? l10n.recipeSavedButton
-                        : l10n.saveRecipeButton),
+                          ? l10n.recipeSavedButton
+                          : l10n.saveRecipeButton),
               ),
             ),
           ),
@@ -599,9 +616,7 @@ class _ResultActions extends StatelessWidget {
             style: OutlinedButton.styleFrom(
               foregroundColor: colors.primary,
               side: BorderSide(
-                color: canImprove
-                    ? colors.primary
-                    : colors.border,
+                color: canImprove ? colors.primary : colors.border,
               ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(28),
@@ -742,7 +757,8 @@ class _ExceptionResultView extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final lower = exceptions.toLowerCase();
-    final isOffTopic = lower.contains('off_topic') ||
+    final isOffTopic =
+        lower.contains('off_topic') ||
         lower.contains('offtopic') ||
         lower.contains('off-topic');
 

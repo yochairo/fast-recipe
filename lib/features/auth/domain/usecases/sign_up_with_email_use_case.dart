@@ -6,11 +6,7 @@ class SignUpWithEmailUseCase {
 
   final AuthRepository _repository;
 
-  Future<UserProfile> call({
-    required String email,
-    required String password,
-  }) {
+  Future<UserProfile> call({required String email, required String password}) {
     return _repository.signUpWithEmail(email: email, password: password);
   }
 }
-

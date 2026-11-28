@@ -35,4 +35,3 @@ class FastRecipeApp extends ConsumerWidget {
     );
   }
 }
-

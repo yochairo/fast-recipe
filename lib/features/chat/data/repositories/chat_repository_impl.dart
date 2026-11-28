@@ -9,9 +9,8 @@ import '../../domain/repositories/chat_repository.dart';
 import '../datasources/chat_remote_data_source.dart';
 
 class ChatRepositoryImpl implements ChatRepository {
-  ChatRepositoryImpl({
-    required ChatRemoteDataSource remoteDataSource,
-  }) : _remote = remoteDataSource;
+  ChatRepositoryImpl({required ChatRemoteDataSource remoteDataSource})
+    : _remote = remoteDataSource;
 
   final ChatRemoteDataSource _remote;
 
@@ -53,10 +52,7 @@ class ChatRepositoryImpl implements ChatRepository {
     required String languageCode,
   }) async {
     try {
-      await _remote.saveRecipe(
-        recipe: recipe,
-        languageCode: languageCode,
-      );
+      await _remote.saveRecipe(recipe: recipe, languageCode: languageCode);
     } catch (error) {
       throw _mapInfraError(error);
     }

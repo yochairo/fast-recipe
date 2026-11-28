@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/theme.dart';
 
 class ChefHatLogo extends StatelessWidget {
-  const ChefHatLogo({
-    super.key,
-    this.size = 110,
-  });
+  const ChefHatLogo({super.key, this.size = 110});
 
   final double size;
 
@@ -69,14 +66,7 @@ class _ChefHatPainter extends CustomPainter {
     );
 
     // Center bulge (tallest)
-    path.cubicTo(
-      w * 0.35,
-      0,
-      w * 0.65,
-      0,
-      w * 0.72,
-      h * 0.22,
-    );
+    path.cubicTo(w * 0.35, 0, w * 0.65, 0, w * 0.72, h * 0.22);
 
     // Right bulge
     path.cubicTo(
@@ -102,4 +92,3 @@ class _ChefHatPainter extends CustomPainter {
   bool shouldRepaint(covariant _ChefHatPainter oldDelegate) =>
       oldDelegate.color != color;
 }
-

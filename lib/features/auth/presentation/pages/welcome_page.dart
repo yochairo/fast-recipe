@@ -127,10 +127,7 @@ class _AuthActionButtons extends StatelessWidget {
                 SizedBox(width: 12),
                 Text(
                   'Continuar con Google',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                 ),
               ],
             ),
@@ -188,10 +185,7 @@ class _AuthActionButtons extends StatelessWidget {
                   )
                 : const Text(
                     'Iniciar Sesión',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
           ),
         ),
@@ -210,10 +204,7 @@ class _LegalFooter extends StatelessWidget {
     return Text.rich(
       TextSpan(
         text: 'Al continuar, aceptas los ',
-        style: TextStyle(
-          fontSize: 11,
-          color: colors.secondary,
-        ),
+        style: TextStyle(fontSize: 11, color: colors.secondary),
         children: const [
           TextSpan(
             text: 'Términos y Condiciones',
@@ -237,4 +228,3 @@ class _LegalFooter extends StatelessWidget {
     );
   }
 }
-

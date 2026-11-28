@@ -8,10 +8,7 @@ import '../../../auth/presentation/state/auth_providers.dart';
 import '../widgets/profile_preferences_form.dart';
 
 class CompleteProfilePage extends ConsumerWidget {
-  const CompleteProfilePage({
-    super.key,
-    required this.user,
-  });
+  const CompleteProfilePage({super.key, required this.user});
 
   final UserProfile user;
 

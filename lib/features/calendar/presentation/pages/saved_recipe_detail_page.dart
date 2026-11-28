@@ -6,10 +6,7 @@ import '../../../../core/theme/theme.dart';
 import '../../domain/entities/saved_recipe.dart';
 
 class SavedRecipeDetailPage extends ConsumerWidget {
-  const SavedRecipeDetailPage({
-    super.key,
-    required this.recipe,
-  });
+  const SavedRecipeDetailPage({super.key, required this.recipe});
 
   final SavedRecipe recipe;
 
@@ -20,10 +17,7 @@ class SavedRecipeDetailPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: colors.background,
-      appBar: AppBar(
-        title: Text(recipe.title),
-        centerTitle: false,
-      ),
+      appBar: AppBar(title: Text(recipe.title), centerTitle: false),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -48,10 +42,7 @@ class SavedRecipeDetailPage extends ConsumerWidget {
                     instructions: recipe.instructions,
                   ),
                 if (recipe.tips.isNotEmpty)
-                  _TipsSection(
-                    title: l10n.tipsTitle,
-                    tips: recipe.tips,
-                  )
+                  _TipsSection(title: l10n.tipsTitle, tips: recipe.tips)
                 else
                   const SizedBox(height: 18),
               ],
@@ -127,10 +118,7 @@ class _DetailHeader extends StatelessWidget {
 }
 
 class _IngredientsSection extends StatelessWidget {
-  const _IngredientsSection({
-    required this.title,
-    required this.ingredients,
-  });
+  const _IngredientsSection({required this.title, required this.ingredients});
 
   final String title;
   final List<SavedRecipeIngredient> ingredients;
@@ -146,7 +134,11 @@ class _IngredientsSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.shopping_cart_outlined, size: 18, color: colors.accent),
+              Icon(
+                Icons.shopping_cart_outlined,
+                size: 18,
+                color: colors.accent,
+              ),
               const SizedBox(width: 8),
               Text(
                 title,
@@ -212,10 +204,7 @@ class _IngredientsSection extends StatelessWidget {
 }
 
 class _InstructionsSection extends StatelessWidget {
-  const _InstructionsSection({
-    required this.title,
-    required this.instructions,
-  });
+  const _InstructionsSection({required this.title, required this.instructions});
 
   final String title;
   final List<String> instructions;
@@ -231,8 +220,11 @@ class _InstructionsSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.format_list_numbered_rounded,
-                  size: 18, color: colors.primary),
+              Icon(
+                Icons.format_list_numbered_rounded,
+                size: 18,
+                color: colors.primary,
+              ),
               const SizedBox(width: 8),
               Text(
                 title,
@@ -291,10 +283,7 @@ class _InstructionsSection extends StatelessWidget {
 }
 
 class _TipsSection extends StatelessWidget {
-  const _TipsSection({
-    required this.title,
-    required this.tips,
-  });
+  const _TipsSection({required this.title, required this.tips});
 
   final String title;
   final List<String> tips;
@@ -316,8 +305,11 @@ class _TipsSection extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.lightbulb_outline_rounded,
-                    size: 18, color: colors.accent),
+                Icon(
+                  Icons.lightbulb_outline_rounded,
+                  size: 18,
+                  color: colors.accent,
+                ),
                 const SizedBox(width: 8),
                 Text(
                   title,
@@ -336,8 +328,10 @@ class _TipsSection extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('💡 ',
-                        style: TextStyle(fontSize: 13, color: colors.accent)),
+                    Text(
+                      '💡 ',
+                      style: TextStyle(fontSize: 13, color: colors.accent),
+                    ),
                     Expanded(
                       child: Text(
                         tip,

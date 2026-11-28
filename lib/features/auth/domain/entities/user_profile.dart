@@ -62,13 +62,13 @@ class UserProfile extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        email,
-        nickname,
-        roleId,
-        preferences,
-        isActive,
-        language,
-        timezone,
-      ];
+    id,
+    email,
+    nickname,
+    roleId,
+    preferences,
+    isActive,
+    language,
+    timezone,
+  ];
 }

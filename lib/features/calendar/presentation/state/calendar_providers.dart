@@ -9,11 +9,10 @@ import '../../domain/usecases/get_user_recipes_use_case.dart';
 
 // ── DI Providers ──────────────────────────────────────────────────────
 
-final calendarRemoteDataSourceProvider =
-    Provider<CalendarRemoteDataSource>((ref) {
-  return CalendarRemoteDataSourceImpl(
-    supabaseClient: Supabase.instance.client,
-  );
+final calendarRemoteDataSourceProvider = Provider<CalendarRemoteDataSource>((
+  ref,
+) {
+  return CalendarRemoteDataSourceImpl(supabaseClient: Supabase.instance.client);
 });
 
 final calendarRepositoryProvider = Provider<CalendarRepository>((ref) {
@@ -30,8 +29,8 @@ final getUserRecipesUseCaseProvider = Provider<GetUserRecipesUseCase>((ref) {
 
 final calendarRecipesProvider =
     AsyncNotifierProvider<CalendarRecipesNotifier, List<SavedRecipe>>(
-  CalendarRecipesNotifier.new,
-);
+      CalendarRecipesNotifier.new,
+    );
 
 class CalendarRecipesNotifier extends AsyncNotifier<List<SavedRecipe>> {
   @override
@@ -49,8 +48,8 @@ class CalendarRecipesNotifier extends AsyncNotifier<List<SavedRecipe>> {
 
 final selectedCalendarDayProvider =
     NotifierProvider<SelectedCalendarDayNotifier, DateTime>(
-  SelectedCalendarDayNotifier.new,
-);
+      SelectedCalendarDayNotifier.new,
+    );
 
 class SelectedCalendarDayNotifier extends Notifier<DateTime> {
   @override
@@ -66,8 +65,8 @@ class SelectedCalendarDayNotifier extends Notifier<DateTime> {
 
 final focusedCalendarMonthProvider =
     NotifierProvider<FocusedCalendarMonthNotifier, DateTime>(
-  FocusedCalendarMonthNotifier.new,
-);
+      FocusedCalendarMonthNotifier.new,
+    );
 
 class FocusedCalendarMonthNotifier extends Notifier<DateTime> {
   @override

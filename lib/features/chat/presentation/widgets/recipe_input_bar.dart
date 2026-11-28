@@ -134,10 +134,7 @@ class RecipeInputBar extends StatelessWidget {
 }
 
 class _ImageThumbnail extends StatelessWidget {
-  const _ImageThumbnail({
-    required this.path,
-    required this.onRemove,
-  });
+  const _ImageThumbnail({required this.path, required this.onRemove});
 
   final String path;
   final VoidCallback onRemove;

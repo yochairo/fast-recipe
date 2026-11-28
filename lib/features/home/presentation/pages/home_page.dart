@@ -63,10 +63,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     ];
 
     return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: pages,
-      ),
+      body: IndexedStack(index: _currentIndex, children: pages),
       bottomNavigationBar: HomeBottomNavBar(
         currentIndex: _currentIndex,
         items: navItems,

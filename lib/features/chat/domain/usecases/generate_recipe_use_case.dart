@@ -9,8 +9,7 @@ class GenerateRecipeFromTextUseCase {
   Future<RecipeGenerationResult> call({
     required String prompt,
     required String sessionId,
-  }) =>
-      _repository.generateFromText(prompt: prompt, sessionId: sessionId);
+  }) => _repository.generateFromText(prompt: prompt, sessionId: sessionId);
 }
 
 class GenerateRecipeFromImageUseCase {
@@ -22,10 +21,9 @@ class GenerateRecipeFromImageUseCase {
     required String prompt,
     required String imagePath,
     required String sessionId,
-  }) =>
-      _repository.generateFromImage(
-        prompt: prompt,
-        imagePath: imagePath,
-        sessionId: sessionId,
-      );
+  }) => _repository.generateFromImage(
+    prompt: prompt,
+    imagePath: imagePath,
+    sessionId: sessionId,
+  );
 }

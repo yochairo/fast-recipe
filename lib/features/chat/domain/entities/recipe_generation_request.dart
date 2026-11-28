@@ -73,12 +73,12 @@ class RecipeGenerationRequest extends Equatable {
 
   @override
   List<Object?> get props => [
-        prompt,
-        prepTime,
-        chefStyle,
-        mealType,
-        servings,
-        imagePaths,
-        languageCode,
-      ];
+    prompt,
+    prepTime,
+    chefStyle,
+    mealType,
+    servings,
+    imagePaths,
+    languageCode,
+  ];
 }

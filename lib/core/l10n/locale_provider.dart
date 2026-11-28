@@ -32,10 +32,7 @@ abstract final class AppLanguages {
 
   /// Add new languages here in the future and register their translations
   /// in [AppLocalizations].
-  static const List<SupportedLanguage> supported = [
-    spanish,
-    english,
-  ];
+  static const List<SupportedLanguage> supported = [spanish, english];
 
   static SupportedLanguage fromCode(String? code) {
     return supported.firstWhere(
@@ -45,8 +42,9 @@ abstract final class AppLanguages {
   }
 }
 
-final localeProvider =
-    NotifierProvider<LocaleNotifier, Locale>(LocaleNotifier.new);
+final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
+  LocaleNotifier.new,
+);
 
 class LocaleNotifier extends Notifier<Locale> {
   static const _localeKey = 'app_locale_code';

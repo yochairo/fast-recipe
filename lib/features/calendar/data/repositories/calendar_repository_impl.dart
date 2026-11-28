@@ -8,9 +8,8 @@ import '../../domain/repositories/calendar_repository.dart';
 import '../datasources/calendar_remote_data_source.dart';
 
 class CalendarRepositoryImpl implements CalendarRepository {
-  CalendarRepositoryImpl({
-    required CalendarRemoteDataSource remoteDataSource,
-  }) : _remote = remoteDataSource;
+  CalendarRepositoryImpl({required CalendarRemoteDataSource remoteDataSource})
+    : _remote = remoteDataSource;
 
   final CalendarRemoteDataSource _remote;
 

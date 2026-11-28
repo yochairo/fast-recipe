@@ -50,7 +50,7 @@ class SavedRecipeModel extends SavedRecipe {
 
     final parsedDate =
         DateTime.tryParse((map['created_at'] ?? '').toString())?.toLocal() ??
-            DateTime.now();
+        DateTime.now();
 
     return SavedRecipeModel(
       id: (map['id'] ?? '').toString(),

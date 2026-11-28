@@ -21,10 +21,10 @@ class UserProfileModel extends UserProfile {
       email: email,
       nickname: json['nickname'] as String?,
       roleId: ((json['role_id'] ?? json['id_rol']) as num?)?.toInt() ?? 1,
-      preferences: (json['preferences'] ?? json['preferencias'])
-              is Map<String, dynamic>
+      preferences:
+          (json['preferences'] ?? json['preferencias']) is Map<String, dynamic>
           ? ((json['preferences'] ?? json['preferencias'])
-              as Map<String, dynamic>)
+                as Map<String, dynamic>)
           : <String, dynamic>{},
       isActive: (json['is_active'] ?? json['activo']) as bool? ?? true,
       language: json['language'] as String?,

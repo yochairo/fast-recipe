@@ -19,7 +19,8 @@ Future<void> main() async {
 
   // Asegura que la URL base de Supabase sea el host origen (sin sufijos como /rest/v1/)
   final parsedUri = Uri.tryParse(rawUrl);
-  final supabaseUrl = parsedUri != null && parsedUri.hasScheme && parsedUri.host.isNotEmpty
+  final supabaseUrl =
+      parsedUri != null && parsedUri.hasScheme && parsedUri.host.isNotEmpty
       ? '${parsedUri.scheme}://${parsedUri.host}${parsedUri.hasPort ? ':${parsedUri.port}' : ''}'
       : rawUrl;
   const supabasePublishableKey = String.fromEnvironment(

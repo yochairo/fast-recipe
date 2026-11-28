@@ -41,7 +41,10 @@ class ProfilePage extends ConsumerWidget {
         ),
         data: (user) {
           return SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20.0,
+              vertical: 12.0,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -95,10 +98,7 @@ class ProfilePage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 ListTile(
-                  leading: Icon(
-                    Icons.settings_outlined,
-                    color: colors.text,
-                  ),
+                  leading: Icon(Icons.settings_outlined, color: colors.text),
                   title: Text(
                     l10n.settings,
                     style: TextStyle(
@@ -113,10 +113,7 @@ class ProfilePage extends ConsumerWidget {
                   },
                 ),
                 ListTile(
-                  leading: Icon(
-                    Icons.logout_rounded,
-                    color: colors.accent,
-                  ),
+                  leading: Icon(Icons.logout_rounded, color: colors.accent),
                   title: Text(
                     l10n.signOut,
                     style: TextStyle(
@@ -140,10 +137,7 @@ class ProfilePage extends ConsumerWidget {
 }
 
 class _ProfileHeader extends StatelessWidget {
-  const _ProfileHeader({
-    required this.user,
-    required this.l10n,
-  });
+  const _ProfileHeader({required this.user, required this.l10n});
 
   final UserProfile? user;
   final AppLocalizations l10n;
@@ -184,10 +178,7 @@ class _ProfileHeader extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: colors.accent,
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: colors.surface,
-                        width: 2,
-                      ),
+                      border: Border.all(color: colors.surface, width: 2),
                     ),
                     child: const Icon(
                       Icons.camera_alt,
@@ -215,11 +206,7 @@ class _ProfileHeader extends StatelessWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Icon(
-                        Icons.location_on,
-                        size: 15,
-                        color: colors.accent,
-                      ),
+                      Icon(Icons.location_on, size: 15, color: colors.accent),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
@@ -238,10 +225,7 @@ class _ProfileHeader extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     l10n.discoveringRecipes,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: colors.secondary,
-                    ),
+                    style: TextStyle(fontSize: 12, color: colors.secondary),
                   ),
                 ],
               ),
@@ -279,10 +263,7 @@ class _ProfileHeader extends StatelessWidget {
 }
 
 class _PreferencesSummaryCard extends StatelessWidget {
-  const _PreferencesSummaryCard({
-    required this.user,
-    required this.l10n,
-  });
+  const _PreferencesSummaryCard({required this.user, required this.l10n});
 
   final UserProfile? user;
   final AppLocalizations l10n;
@@ -438,10 +419,7 @@ class _EmptyFavoritesCard extends StatelessWidget {
               Text(
                 l10n.noFollowedRecipesSubtitle,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: colors.secondary,
-                ),
+                style: TextStyle(fontSize: 12, color: colors.secondary),
               ),
             ],
           ),

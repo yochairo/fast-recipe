@@ -40,16 +40,16 @@ class GeneratedRecipe extends Equatable {
 
   @override
   List<Object?> get props => [
-        title,
-        description,
-        difficulty,
-        prepTimeMinutes,
-        cookTimeMinutes,
-        servings,
-        ingredients,
-        instructions,
-        tips,
-      ];
+    title,
+    description,
+    difficulty,
+    prepTimeMinutes,
+    cookTimeMinutes,
+    servings,
+    ingredients,
+    instructions,
+    tips,
+  ];
 }
 
 class RecipeGenerationResult extends Equatable {
@@ -73,12 +73,12 @@ class RecipeGenerationResult extends Equatable {
 
   @override
   List<Object?> get props => [
-        sessionId,
-        turnCount,
-        remainingTurns,
-        exceptions,
-        detectedIngredients,
-        recipe,
-        notes,
-      ];
+    sessionId,
+    turnCount,
+    remainingTurns,
+    exceptions,
+    detectedIngredients,
+    recipe,
+    notes,
+  ];
 }

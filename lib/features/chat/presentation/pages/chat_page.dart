@@ -83,8 +83,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         final combined = _textBeforeSpeech.isEmpty
             ? spoken
             : (spoken.isEmpty
-                ? _textBeforeSpeech
-                : '$_textBeforeSpeech $spoken');
+                  ? _textBeforeSpeech
+                  : '$_textBeforeSpeech $spoken');
         _promptController.value = TextEditingValue(
           text: combined,
           selection: TextSelection.collapsed(offset: combined.length),
@@ -113,14 +113,18 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                  leading:
-                      Icon(Icons.camera_alt_outlined, color: colors.accent),
+                  leading: Icon(
+                    Icons.camera_alt_outlined,
+                    color: colors.accent,
+                  ),
                   title: Text(l10n.takePhoto),
                   onTap: () => Navigator.of(ctx).pop(ImageSource.camera),
                 ),
                 ListTile(
-                  leading:
-                      Icon(Icons.photo_library_outlined, color: colors.accent),
+                  leading: Icon(
+                    Icons.photo_library_outlined,
+                    color: colors.accent,
+                  ),
                   title: Text(l10n.chooseFromGallery),
                   onTap: () => Navigator.of(ctx).pop(ImageSource.gallery),
                 ),
@@ -191,10 +195,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   Future<void> _onSaveRecipe(GeneratedRecipe recipe) async {
     final locale = ref.read(localeProvider);
-    await ref.read(recipeSaveNotifierProvider.notifier).save(
-          recipe: recipe,
-          languageCode: locale.languageCode,
-        );
+    await ref
+        .read(recipeSaveNotifierProvider.notifier)
+        .save(recipe: recipe, languageCode: locale.languageCode);
   }
 
   Future<void> _onImproveRecipe(String prompt) async {
@@ -251,22 +254,19 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     );
 
     // Show snack on save success or error.
-    ref.listen<AsyncValue<bool>>(
-      recipeSaveNotifierProvider,
-      (prev, next) {
-        next.whenOrNull(
-          data: (saved) {
-            if (!mounted || !saved || prev?.valueOrNull == true) return;
-            _showSnackBar(l10n.recipeSavedSuccess);
-            _onNewRecipe();
-          },
-          error: (error, _) {
-            if (!mounted) return;
-            _showSnackBar(_mapFailureMessage(l10n, error));
-          },
-        );
-      },
-    );
+    ref.listen<AsyncValue<bool>>(recipeSaveNotifierProvider, (prev, next) {
+      next.whenOrNull(
+        data: (saved) {
+          if (!mounted || !saved || prev?.valueOrNull == true) return;
+          _showSnackBar(l10n.recipeSavedSuccess);
+          _onNewRecipe();
+        },
+        error: (error, _) {
+          if (!mounted) return;
+          _showSnackBar(_mapFailureMessage(l10n, error));
+        },
+      );
+    });
 
     // If we have a result, show the recipe view.
     final hasResult = generationAsync.valueOrNull != null;
@@ -281,13 +281,13 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         child: isLoading
             ? const RecipeGeneratingView()
             : hasResult
-                ? RecipeResultView(
-                    result: generationAsync.value!,
-                    onNewRecipe: _onNewRecipe,
-                    onSaveRecipe: _onSaveRecipe,
-                    onImproveRecipe: _onImproveRecipe,
-                  )
-                : _buildFormView(colors, l10n, form, isLoading),
+            ? RecipeResultView(
+                result: generationAsync.value!,
+                onNewRecipe: _onNewRecipe,
+                onSaveRecipe: _onSaveRecipe,
+                onImproveRecipe: _onImproveRecipe,
+              )
+            : _buildFormView(colors, l10n, form, isLoading),
       ),
     );
   }

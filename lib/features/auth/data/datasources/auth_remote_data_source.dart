@@ -20,9 +20,8 @@ abstract class AuthRemoteDataSource {
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
-  const AuthRemoteDataSourceImpl({
-    required SupabaseClient supabaseClient,
-  }) : _client = supabaseClient;
+  const AuthRemoteDataSourceImpl({required SupabaseClient supabaseClient})
+    : _client = supabaseClient;
 
   final SupabaseClient _client;
 
@@ -72,10 +71,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String email,
     required String password,
   }) async {
-    return _client.auth.signInWithPassword(
-      email: email,
-      password: password,
-    );
+    return _client.auth.signInWithPassword(email: email, password: password);
   }
 
   @override
@@ -83,10 +79,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String email,
     required String password,
   }) async {
-    return _client.auth.signUp(
-      email: email,
-      password: password,
-    );
+    return _client.auth.signUp(email: email, password: password);
   }
 
   @override
@@ -102,4 +95,3 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     await _client.auth.signOut();
   }
 }
-

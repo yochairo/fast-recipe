@@ -18,9 +18,7 @@ class SettingsPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: colors.background,
-      appBar: AppBar(
-        title: Text(l10n.settings),
-      ),
+      appBar: AppBar(title: Text(l10n.settings)),
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
         children: [
@@ -37,7 +35,10 @@ class SettingsPage extends ConsumerWidget {
             child: Column(
               children: [
                 ListTile(
-                  leading: Icon(Icons.notifications_outlined, color: colors.primary),
+                  leading: Icon(
+                    Icons.notifications_outlined,
+                    color: colors.primary,
+                  ),
                   title: Text(l10n.notifications),
                   subtitle: Text(l10n.notificationsSubtitle),
                   trailing: const Icon(Icons.chevron_right),
@@ -72,7 +73,10 @@ class SettingsPage extends ConsumerWidget {
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: Icon(Icons.description_outlined, color: colors.primary),
+                  leading: Icon(
+                    Icons.description_outlined,
+                    color: colors.primary,
+                  ),
                   title: Text(l10n.termsAndConditions),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {},
@@ -107,10 +111,7 @@ class SettingsPage extends ConsumerWidget {
 }
 
 class _LanguageListTile extends ConsumerWidget {
-  const _LanguageListTile({
-    required this.colors,
-    required this.l10n,
-  });
+  const _LanguageListTile({required this.colors, required this.l10n});
 
   final AppColorsExtension colors;
   final AppLocalizations l10n;
@@ -180,8 +181,9 @@ class _LanguageListTile extends ConsumerWidget {
                     title: Text(
                       lang.nativeName,
                       style: TextStyle(
-                        fontWeight:
-                            isSelected ? FontWeight.w600 : FontWeight.w500,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
                         color: colors.text,
                       ),
                     ),
@@ -190,12 +192,16 @@ class _LanguageListTile extends ConsumerWidget {
                       style: TextStyle(fontSize: 12, color: colors.secondary),
                     ),
                     trailing: isSelected
-                        ? Icon(Icons.check_circle_rounded, color: colors.primary)
+                        ? Icon(
+                            Icons.check_circle_rounded,
+                            color: colors.primary,
+                          )
                         : Icon(Icons.circle_outlined, color: colors.border),
                     onTap: () {
                       ref.read(localeProvider.notifier).setLocale(lang.locale);
-                      final currentUser =
-                          ref.read(authNotifierProvider).valueOrNull;
+                      final currentUser = ref
+                          .read(authNotifierProvider)
+                          .valueOrNull;
                       if (currentUser != null &&
                           currentUser.language != lang.code) {
                         ref
@@ -220,10 +226,7 @@ class _LanguageListTile extends ConsumerWidget {
 }
 
 class _ThemeListTile extends ConsumerWidget {
-  const _ThemeListTile({
-    required this.colors,
-    required this.l10n,
-  });
+  const _ThemeListTile({required this.colors, required this.l10n});
 
   final AppColorsExtension colors;
   final AppLocalizations l10n;
@@ -310,7 +313,9 @@ class _ThemeListTile extends ConsumerWidget {
                   subtitle: l10n.themeSystemSubtitle,
                   isSelected: currentMode == ThemeMode.system,
                   onTap: () {
-                    ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.system);
+                    ref
+                        .read(themeModeProvider.notifier)
+                        .setThemeMode(ThemeMode.system);
                     Navigator.pop(sheetContext);
                   },
                 ),
@@ -320,7 +325,9 @@ class _ThemeListTile extends ConsumerWidget {
                   subtitle: l10n.themeLightSubtitle,
                   isSelected: currentMode == ThemeMode.light,
                   onTap: () {
-                    ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.light);
+                    ref
+                        .read(themeModeProvider.notifier)
+                        .setThemeMode(ThemeMode.light);
                     Navigator.pop(sheetContext);
                   },
                 ),
@@ -330,7 +337,9 @@ class _ThemeListTile extends ConsumerWidget {
                   subtitle: l10n.themeDarkSubtitle,
                   isSelected: currentMode == ThemeMode.dark,
                   onTap: () {
-                    ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.dark);
+                    ref
+                        .read(themeModeProvider.notifier)
+                        .setThemeMode(ThemeMode.dark);
                     Navigator.pop(sheetContext);
                   },
                 ),
@@ -386,4 +395,3 @@ class _ThemeOption extends StatelessWidget {
     );
   }
 }
-

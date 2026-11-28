@@ -30,7 +30,9 @@ class _SignInPageState extends ConsumerState<SignInPage> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    await ref.read(authNotifierProvider.notifier).signInWithEmail(
+    await ref
+        .read(authNotifierProvider.notifier)
+        .signInWithEmail(
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
@@ -67,9 +69,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
 
     return Scaffold(
       backgroundColor: colors.background,
-      appBar: AppBar(
-        title: const Text('Iniciar Sesión'),
-      ),
+      appBar: AppBar(title: const Text('Iniciar Sesión')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
@@ -90,10 +90,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                 const SizedBox(height: 8),
                 Text(
                   'Ingresa tu correo y contraseña para continuar.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: colors.secondary,
-                  ),
+                  style: TextStyle(fontSize: 14, color: colors.secondary),
                 ),
                 const SizedBox(height: 32),
                 TextFormField(
@@ -208,4 +205,3 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     );
   }
 }
-

@@ -95,7 +95,8 @@ class RecipeGeneratorOptions extends ConsumerWidget {
             children: [
               _StepperButton(
                 icon: Icons.remove_rounded,
-                enabled: form.servings > RecipeGeneratorFormNotifier.minServings,
+                enabled:
+                    form.servings > RecipeGeneratorFormNotifier.minServings,
                 onTap: notifier.decrementServings,
               ),
               const SizedBox(width: 12),
@@ -132,7 +133,8 @@ class RecipeGeneratorOptions extends ConsumerWidget {
               const SizedBox(width: 12),
               _StepperButton(
                 icon: Icons.add_rounded,
-                enabled: form.servings < RecipeGeneratorFormNotifier.maxServings,
+                enabled:
+                    form.servings < RecipeGeneratorFormNotifier.maxServings,
                 onTap: notifier.incrementServings,
               ),
             ],
@@ -173,10 +175,7 @@ class RecipeGeneratorOptions extends ConsumerWidget {
 }
 
 class _OptionRow extends StatelessWidget {
-  const _OptionRow({
-    required this.label,
-    required this.child,
-  });
+  const _OptionRow({required this.label, required this.child});
 
   final String label;
   final Widget child;
@@ -226,9 +225,7 @@ class _PillChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected ? colors.accent : colors.background,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? colors.accent : colors.border,
-          ),
+          border: Border.all(color: isSelected ? colors.accent : colors.border),
         ),
         child: Text(
           label,
@@ -272,7 +269,9 @@ class _StepperButton extends StatelessWidget {
         child: Icon(
           icon,
           size: 18,
-          color: enabled ? colors.text : colors.secondary.withValues(alpha: 0.4),
+          color: enabled
+              ? colors.text
+              : colors.secondary.withValues(alpha: 0.4),
         ),
       ),
     );

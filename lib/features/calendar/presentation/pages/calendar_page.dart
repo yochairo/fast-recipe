@@ -16,12 +16,32 @@ class CalendarPage extends ConsumerWidget {
 
   String _formatDate(DateTime date, String languageCode) {
     const esMonths = [
-      'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-      'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
+      'ene',
+      'feb',
+      'mar',
+      'abr',
+      'may',
+      'jun',
+      'jul',
+      'ago',
+      'sep',
+      'oct',
+      'nov',
+      'dic',
     ];
     const enMonths = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     final m = (languageCode == 'en' ? enMonths : esMonths)[date.month - 1];
     return '${date.day} $m ${date.year}';
@@ -37,8 +57,7 @@ class CalendarPage extends ConsumerWidget {
     final focusedMonth = ref.watch(focusedCalendarMonthProvider);
 
     final allRecipes = recipesAsync.valueOrNull ?? const <SavedRecipe>[];
-    final daysWithRecipes =
-        allRecipes.map((r) => _dayKey(r.createdAt)).toSet();
+    final daysWithRecipes = allRecipes.map((r) => _dayKey(r.createdAt)).toSet();
     final dayRecipes = allRecipes
         .where((r) => _dayKey(r.createdAt) == selectedDay)
         .toList();
@@ -58,8 +77,7 @@ class CalendarPage extends ConsumerWidget {
       ),
       body: SafeArea(
         child: RefreshIndicator(
-          onRefresh: () =>
-              ref.read(calendarRecipesProvider.notifier).refresh(),
+          onRefresh: () => ref.read(calendarRecipesProvider.notifier).refresh(),
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -74,9 +92,8 @@ class CalendarPage extends ConsumerWidget {
                 onPreviousMonth: () => ref
                     .read(focusedCalendarMonthProvider.notifier)
                     .previousMonth(),
-                onNextMonth: () => ref
-                    .read(focusedCalendarMonthProvider.notifier)
-                    .nextMonth(),
+                onNextMonth: () =>
+                    ref.read(focusedCalendarMonthProvider.notifier).nextMonth(),
               ),
               const SizedBox(height: 18),
               Row(
@@ -126,8 +143,7 @@ class CalendarPage extends ConsumerWidget {
                       recipe: recipe,
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) =>
-                              SavedRecipeDetailPage(recipe: recipe),
+                          builder: (_) => SavedRecipeDetailPage(recipe: recipe),
                         ),
                       ),
                     ),
@@ -142,10 +158,7 @@ class CalendarPage extends ConsumerWidget {
 }
 
 class _RecipeDayCard extends StatelessWidget {
-  const _RecipeDayCard({
-    required this.recipe,
-    required this.onTap,
-  });
+  const _RecipeDayCard({required this.recipe, required this.onTap});
 
   final SavedRecipe recipe;
   final VoidCallback onTap;
@@ -201,24 +214,21 @@ class _RecipeDayCard extends StatelessWidget {
                       recipe.description,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colors.secondary,
-                      ),
+                      style: TextStyle(fontSize: 12, color: colors.secondary),
                     ),
                   ],
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      Icon(Icons.schedule_rounded,
-                          size: 13, color: colors.secondary),
+                      Icon(
+                        Icons.schedule_rounded,
+                        size: 13,
+                        color: colors.secondary,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         '$totalMin min · ${recipe.servings} pax',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: colors.secondary,
-                        ),
+                        style: TextStyle(fontSize: 12, color: colors.secondary),
                       ),
                     ],
                   ),
@@ -235,10 +245,7 @@ class _RecipeDayCard extends StatelessWidget {
 }
 
 class _EmptyDayState extends StatelessWidget {
-  const _EmptyDayState({
-    required this.title,
-    required this.subtitle,
-  });
+  const _EmptyDayState({required this.title, required this.subtitle});
 
   final String title;
   final String subtitle;
@@ -275,10 +282,7 @@ class _EmptyDayState extends StatelessWidget {
           Text(
             subtitle,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              color: colors.secondary,
-            ),
+            style: TextStyle(fontSize: 13, color: colors.secondary),
           ),
         ],
       ),
@@ -318,10 +322,7 @@ class _ErrorState extends StatelessWidget {
             style: TextStyle(fontSize: 14, color: colors.text),
           ),
           const SizedBox(height: 12),
-          OutlinedButton(
-            onPressed: onRetry,
-            child: Text(retryLabel),
-          ),
+          OutlinedButton(onPressed: onRetry, child: Text(retryLabel)),
         ],
       ),
     );

@@ -9,7 +9,7 @@ abstract class CalendarRemoteDataSource {
 
 class CalendarRemoteDataSourceImpl implements CalendarRemoteDataSource {
   const CalendarRemoteDataSourceImpl({required SupabaseClient supabaseClient})
-      : _supabase = supabaseClient;
+    : _supabase = supabaseClient;
 
   final SupabaseClient _supabase;
 

@@ -8,4 +8,3 @@ class GetCurrentUserUseCase {
 
   Future<UserProfile?> call() => _repository.getCurrentUser();
 }
-

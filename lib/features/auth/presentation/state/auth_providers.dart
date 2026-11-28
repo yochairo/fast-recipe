@@ -39,12 +39,15 @@ final signUpWithEmailUseCaseProvider = Provider<SignUpWithEmailUseCase>((ref) {
   return SignUpWithEmailUseCase(ref.watch(authRepositoryProvider));
 });
 
-final signInWithGoogleUseCaseProvider = Provider<SignInWithGoogleUseCase>((ref) {
+final signInWithGoogleUseCaseProvider = Provider<SignInWithGoogleUseCase>((
+  ref,
+) {
   return SignInWithGoogleUseCase(ref.watch(authRepositoryProvider));
 });
 
-final updateUserProfileUseCaseProvider =
-    Provider<UpdateUserProfileUseCase>((ref) {
+final updateUserProfileUseCaseProvider = Provider<UpdateUserProfileUseCase>((
+  ref,
+) {
   return UpdateUserProfileUseCase(ref.watch(authRepositoryProvider));
 });
 
@@ -56,8 +59,9 @@ final authStateChangesProvider = StreamProvider<UserProfile?>((ref) {
   return ref.watch(watchAuthStateUseCaseProvider).call();
 });
 
-final authNotifierProvider =
-    AsyncNotifierProvider<AuthNotifier, UserProfile?>(AuthNotifier.new);
+final authNotifierProvider = AsyncNotifierProvider<AuthNotifier, UserProfile?>(
+  AuthNotifier.new,
+);
 
 class AuthNotifier extends AsyncNotifier<UserProfile?> {
   @override
@@ -71,10 +75,9 @@ class AuthNotifier extends AsyncNotifier<UserProfile?> {
   }) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
-      return ref.read(signInWithEmailUseCaseProvider).call(
-            email: email,
-            password: password,
-          );
+      return ref
+          .read(signInWithEmailUseCaseProvider)
+          .call(email: email, password: password);
     });
   }
 
@@ -84,10 +87,9 @@ class AuthNotifier extends AsyncNotifier<UserProfile?> {
   }) async {
     state = const AsyncValue.loading();
     try {
-      final profile = await ref.read(signUpWithEmailUseCaseProvider).call(
-            email: email,
-            password: password,
-          );
+      final profile = await ref
+          .read(signUpWithEmailUseCaseProvider)
+          .call(email: email, password: password);
       final current = await ref.read(getCurrentUserUseCaseProvider).call();
       if (current != null) {
         state = AsyncValue.data(profile);
@@ -110,8 +112,9 @@ class AuthNotifier extends AsyncNotifier<UserProfile?> {
   }
 
   Future<UserProfile> updateProfile(UserProfile profile) async {
-    final updated =
-        await ref.read(updateUserProfileUseCaseProvider).call(profile);
+    final updated = await ref
+        .read(updateUserProfileUseCaseProvider)
+        .call(profile);
     state = AsyncValue.data(updated);
     return updated;
   }

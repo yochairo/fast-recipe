@@ -7,4 +7,3 @@ class SignInWithGoogleUseCase {
 
   Future<void> call() => _repository.signInWithGoogle();
 }
-

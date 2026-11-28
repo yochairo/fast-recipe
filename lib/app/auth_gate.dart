@@ -39,9 +39,7 @@ class AuthGate extends ConsumerWidget {
       },
       loading: () => Scaffold(
         backgroundColor: context.appColors.background,
-        body: const Center(
-          child: CircularProgressIndicator(),
-        ),
+        body: const Center(child: CircularProgressIndicator()),
       ),
       error: (_, __) => const WelcomePage(),
     );

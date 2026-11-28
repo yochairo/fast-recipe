@@ -9,9 +9,8 @@ import '../datasources/auth_remote_data_source.dart';
 import '../models/user_profile_model.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
-  AuthRepositoryImpl({
-    required AuthRemoteDataSource remoteDataSource,
-  }) : _remote = remoteDataSource;
+  AuthRepositoryImpl({required AuthRemoteDataSource remoteDataSource})
+    : _remote = remoteDataSource;
 
   final AuthRemoteDataSource _remote;
 
@@ -178,7 +177,9 @@ class AuthRepositoryImpl implements AuthRepository {
         return const AuthFailure('Correo o contraseña incorrectos.');
       }
       if (msg.contains('user already registered')) {
-        return const AuthFailure('Ya existe una cuenta con este correo electrónico.');
+        return const AuthFailure(
+          'Ya existe una cuenta con este correo electrónico.',
+        );
       }
       return AuthFailure(error.message);
     }
@@ -189,4 +190,3 @@ class AuthRepositoryImpl implements AuthRepository {
     return AuthFailure(error.toString());
   }
 }
-

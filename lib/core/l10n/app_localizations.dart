@@ -13,8 +13,9 @@ class AppLocalizations {
 
   final Locale locale;
 
-  String get _code =>
-      _translations.containsKey(locale.languageCode) ? locale.languageCode : 'es';
+  String get _code => _translations.containsKey(locale.languageCode)
+      ? locale.languageCode
+      : 'es';
 
   String _t(String key) {
     return _translations[_code]?[key] ?? _translations['es']?[key] ?? key;
@@ -172,9 +173,9 @@ class AppLocalizations {
   String calendarRecipesCount(int count) => count == 1
       ? _t('calendar_recipe_singular').replaceAll('{count}', '$count')
       : _t('calendar_recipe_plural').replaceAll('{count}', '$count');
-  String turnInfo(int turn, int remaining) => _t('turn_info')
-      .replaceAll('{turn}', '$turn')
-      .replaceAll('{remaining}', '$remaining');
+  String turnInfo(int turn, int remaining) => _t(
+    'turn_info',
+  ).replaceAll('{turn}', '$turn').replaceAll('{remaining}', '$remaining');
   String servingsCount(int count) => count == 1
       ? _t('servings_singular').replaceAll('{count}', '$count')
       : _t('servings_plural').replaceAll('{count}', '$count');
@@ -382,7 +383,8 @@ class AppLocalizations {
       'diet_subtitle': 'Selecciona la que mejor se adapte a ti.',
       'cooking_level_title': 'Nivel en la cocina',
       'cooking_level_subtitle': 'Adaptaremos la dificultad de las recetas.',
-      'avoided_ingredients_title': 'Ingredientes que prefieres evitar (opcional)',
+      'avoided_ingredients_title':
+          'Ingredientes que prefieres evitar (opcional)',
       'avoided_ingredients_subtitle':
           'Busca y selecciona ingredientes de la lista sugerida.',
       'search_ingredient_label': 'Buscar ingrediente a evitar',
@@ -452,12 +454,10 @@ class AppLocalizations {
           'Ej. Hazla más picante, sin lácteos, para 4 personas...',
       'send_improvement_button': 'Aplicar mejora',
       'cancel_button': 'Cancelar',
-      'no_turns_left':
-          'Has alcanzado el límite de mejoras para esta receta.',
+      'no_turns_left': 'Has alcanzado el límite de mejoras para esta receta.',
       'calendar_title': 'Calendario de Recetas',
       'calendar_no_recipes_for_day': 'No hay recetas guardadas en este día',
-      'calendar_no_recipes_hint':
-          'Genera y guarda una receta para verla aquí.',
+      'calendar_no_recipes_hint': 'Genera y guarda una receta para verla aquí.',
       'calendar_retry': 'Reintentar',
       'calendar_load_error': 'No se pudieron cargar tus recetas',
       'ingredients_title': 'Ingredientes',
@@ -622,8 +622,7 @@ class AppLocalizations {
           'You have reached the improvement limit for this recipe.',
       'calendar_title': 'Recipe Calendar',
       'calendar_no_recipes_for_day': 'No saved recipes for this day',
-      'calendar_no_recipes_hint':
-          'Generate and save a recipe to see it here.',
+      'calendar_no_recipes_hint': 'Generate and save a recipe to see it here.',
       'calendar_retry': 'Retry',
       'calendar_load_error': 'Could not load your recipes',
       'ingredients_title': 'Ingredients',

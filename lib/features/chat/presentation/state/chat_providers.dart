@@ -31,13 +31,13 @@ final chatRepositoryProvider = Provider<ChatRepository>((ref) {
 
 final generateRecipeFromTextUseCaseProvider =
     Provider<GenerateRecipeFromTextUseCase>((ref) {
-  return GenerateRecipeFromTextUseCase(ref.watch(chatRepositoryProvider));
-});
+      return GenerateRecipeFromTextUseCase(ref.watch(chatRepositoryProvider));
+    });
 
 final generateRecipeFromImageUseCaseProvider =
     Provider<GenerateRecipeFromImageUseCase>((ref) {
-  return GenerateRecipeFromImageUseCase(ref.watch(chatRepositoryProvider));
-});
+      return GenerateRecipeFromImageUseCase(ref.watch(chatRepositoryProvider));
+    });
 
 final saveRecipeUseCaseProvider = Provider<SaveRecipeUseCase>((ref) {
   return SaveRecipeUseCase(ref.watch(chatRepositoryProvider));
@@ -77,13 +77,19 @@ class RecipeGeneratorFormState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [prepTime, chefStyle, mealType, servings, imagePaths];
+  List<Object?> get props => [
+    prepTime,
+    chefStyle,
+    mealType,
+    servings,
+    imagePaths,
+  ];
 }
 
 final recipeGeneratorFormProvider =
     NotifierProvider<RecipeGeneratorFormNotifier, RecipeGeneratorFormState>(
-  RecipeGeneratorFormNotifier.new,
-);
+      RecipeGeneratorFormNotifier.new,
+    );
 
 class RecipeGeneratorFormNotifier extends Notifier<RecipeGeneratorFormState> {
   static const int minServings = 1;
@@ -128,8 +134,8 @@ class RecipeGeneratorFormNotifier extends Notifier<RecipeGeneratorFormState> {
 
 final recipeGeneratorNotifierProvider =
     AsyncNotifierProvider<RecipeGeneratorNotifier, RecipeGenerationResult?>(
-  RecipeGeneratorNotifier.new,
-);
+      RecipeGeneratorNotifier.new,
+    );
 
 class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
   String _sessionId = '';
@@ -140,9 +146,7 @@ class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
   /// Current session id (exposed for the UI to know if we are in a session).
   String get sessionId => _sessionId;
 
-  Future<void> generate({
-    required String prompt,
-  }) async {
+  Future<void> generate({required String prompt}) async {
     final form = ref.read(recipeGeneratorFormProvider);
     ref.read(recipeSaveNotifierProvider.notifier).reset();
 
@@ -153,16 +157,17 @@ class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
       if (form.imagePaths.isNotEmpty) {
         // Use the image endpoint (sends the first image; the backend
         // accepts one image per request via form-data).
-        result = await ref.read(generateRecipeFromImageUseCaseProvider).call(
+        result = await ref
+            .read(generateRecipeFromImageUseCaseProvider)
+            .call(
               prompt: prompt,
               imagePath: form.imagePaths.first,
               sessionId: _sessionId,
             );
       } else {
-        result = await ref.read(generateRecipeFromTextUseCaseProvider).call(
-              prompt: prompt,
-              sessionId: _sessionId,
-            );
+        result = await ref
+            .read(generateRecipeFromTextUseCaseProvider)
+            .call(prompt: prompt, sessionId: _sessionId);
       }
 
       // Persist the session id for subsequent turns.
@@ -172,24 +177,23 @@ class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
   }
 
   /// Sends only the improvement prompt along with the active session id.
-  Future<void> improve({
-    required String prompt,
-  }) async {
+  Future<void> improve({required String prompt}) async {
     final previous = state;
     ref.read(recipeSaveNotifierProvider.notifier).reset();
 
     state = const AsyncValue<RecipeGenerationResult?>.loading()
         .copyWithPrevious(previous);
     try {
-      final result = await ref.read(generateRecipeFromTextUseCaseProvider).call(
-            prompt: prompt,
-            sessionId: _sessionId,
-          );
+      final result = await ref
+          .read(generateRecipeFromTextUseCaseProvider)
+          .call(prompt: prompt, sessionId: _sessionId);
       _sessionId = result.sessionId;
       state = AsyncValue.data(result);
     } catch (error, stackTrace) {
-      state = AsyncValue<RecipeGenerationResult?>.error(error, stackTrace)
-          .copyWithPrevious(previous);
+      state = AsyncValue<RecipeGenerationResult?>.error(
+        error,
+        stackTrace,
+      ).copyWithPrevious(previous);
     }
   }
 
@@ -205,9 +209,7 @@ class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
 // ── Save Recipe Notifier ──────────────────────────────────────────────
 
 final recipeSaveNotifierProvider =
-    AsyncNotifierProvider<RecipeSaveNotifier, bool>(
-  RecipeSaveNotifier.new,
-);
+    AsyncNotifierProvider<RecipeSaveNotifier, bool>(RecipeSaveNotifier.new);
 
 class RecipeSaveNotifier extends AsyncNotifier<bool> {
   @override
@@ -219,10 +221,9 @@ class RecipeSaveNotifier extends AsyncNotifier<bool> {
   }) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
-      await ref.read(saveRecipeUseCaseProvider).call(
-            recipe: recipe,
-            languageCode: languageCode,
-          );
+      await ref
+          .read(saveRecipeUseCaseProvider)
+          .call(recipe: recipe, languageCode: languageCode);
       return true;
     });
   }

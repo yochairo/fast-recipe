@@ -128,6 +128,6 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
 extension AppThemeContextExtension on BuildContext {
   ThemeData get theme => Theme.of(this);
   AppColorsExtension get appColors =>
-      Theme.of(this).extension<AppColorsExtension>() ?? AppColorsExtension.light;
+      Theme.of(this).extension<AppColorsExtension>() ??
+      AppColorsExtension.light;
 }
-

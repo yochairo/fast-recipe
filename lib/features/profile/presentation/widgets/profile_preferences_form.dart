@@ -249,10 +249,10 @@ class _ProfilePreferencesFormState
       final updatedProfile = widget.initialProfile.copyWith(
         nickname: _nicknameController.text.trim(),
         preferences: newPrefs.toMap(),
-        language: widget.initialProfile.language ??
+        language:
+            widget.initialProfile.language ??
             ref.read(localeProvider).languageCode,
-        timezone:
-            widget.initialProfile.timezone ?? DateTime.now().timeZoneName,
+        timezone: widget.initialProfile.timezone ?? DateTime.now().timeZoneName,
       );
 
       await widget.onSave(updatedProfile);
@@ -330,10 +330,7 @@ class _ProfilePreferencesFormState
             onToggle: _toggleAllergy,
           ),
           const SizedBox(height: 24),
-          _SectionLabel(
-            title: l10n.dietTitle,
-            subtitle: l10n.dietSubtitle,
-          ),
+          _SectionLabel(title: l10n.dietTitle, subtitle: l10n.dietSubtitle),
           const SizedBox(height: 10),
           _SingleChipGroup(
             options: _dietOptions,
@@ -378,24 +375,20 @@ class _ProfilePreferencesFormState
             },
             displayStringForOption: l10n.translateIngredient,
             onSelected: _addCatalogIngredient,
-            fieldViewBuilder: (
-              context,
-              textEditingController,
-              focusNode,
-              onFieldSubmitted,
-            ) {
-              _autocompleteController = textEditingController;
-              return TextField(
-                controller: textEditingController,
-                focusNode: focusNode,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  labelText: l10n.searchIngredientLabel,
-                  hintText: l10n.searchIngredientHint,
-                  prefixIcon: const Icon(Icons.search_rounded),
-                ),
-              );
-            },
+            fieldViewBuilder:
+                (context, textEditingController, focusNode, onFieldSubmitted) {
+                  _autocompleteController = textEditingController;
+                  return TextField(
+                    controller: textEditingController,
+                    focusNode: focusNode,
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      labelText: l10n.searchIngredientLabel,
+                      hintText: l10n.searchIngredientHint,
+                      prefixIcon: const Icon(Icons.search_rounded),
+                    ),
+                  );
+                },
             optionsViewBuilder: (context, onSelected, options) {
               return Align(
                 alignment: Alignment.topLeft,
@@ -495,10 +488,7 @@ class _ProfilePreferencesFormState
 }
 
 class _SectionLabel extends StatelessWidget {
-  const _SectionLabel({
-    required this.title,
-    required this.subtitle,
-  });
+  const _SectionLabel({required this.title, required this.subtitle});
 
   final String title;
   final String subtitle;
@@ -518,13 +508,7 @@ class _SectionLabel extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 2),
-        Text(
-          subtitle,
-          style: TextStyle(
-            fontSize: 13,
-            color: colors.secondary,
-          ),
-        ),
+        Text(subtitle, style: TextStyle(fontSize: 13, color: colors.secondary)),
       ],
     );
   }
@@ -562,9 +546,7 @@ class _MultiChipGroup extends StatelessWidget {
             color: isSelected ? colors.primaryDark : colors.text,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
           ),
-          side: BorderSide(
-            color: isSelected ? colors.primary : colors.border,
-          ),
+          side: BorderSide(color: isSelected ? colors.primary : colors.border),
           backgroundColor: colors.surface,
         );
       }).toList(),
@@ -603,9 +585,7 @@ class _SingleChipGroup extends StatelessWidget {
             color: isSelected ? colors.primaryDark : colors.text,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
           ),
-          side: BorderSide(
-            color: isSelected ? colors.primary : colors.border,
-          ),
+          side: BorderSide(color: isSelected ? colors.primary : colors.border),
           backgroundColor: colors.surface,
         );
       }).toList(),

@@ -48,18 +48,18 @@ class SavedRecipe extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        userId,
-        title,
-        description,
-        difficulty,
-        prepTimeMinutes,
-        cookTimeMinutes,
-        servings,
-        ingredients,
-        instructions,
-        tips,
-        recipeLanguage,
-        createdAt,
-      ];
+    id,
+    userId,
+    title,
+    description,
+    difficulty,
+    prepTimeMinutes,
+    cookTimeMinutes,
+    servings,
+    ingredients,
+    instructions,
+    tips,
+    recipeLanguage,
+    createdAt,
+  ];
 }

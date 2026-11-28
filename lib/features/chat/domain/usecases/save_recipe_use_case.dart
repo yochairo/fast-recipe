@@ -9,9 +9,5 @@ class SaveRecipeUseCase {
   Future<void> call({
     required GeneratedRecipe recipe,
     required String languageCode,
-  }) =>
-      _repository.saveRecipe(
-        recipe: recipe,
-        languageCode: languageCode,
-      );
+  }) => _repository.saveRecipe(recipe: recipe, languageCode: languageCode);
 }

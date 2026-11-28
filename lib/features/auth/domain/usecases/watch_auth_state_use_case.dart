@@ -8,4 +8,3 @@ class WatchAuthStateUseCase {
 
   Stream<UserProfile?> call() => _repository.watchAuthState();
 }
-

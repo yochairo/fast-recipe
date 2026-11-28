@@ -11,4 +11,3 @@ class AuthFailure extends Equatable implements Exception {
   @override
   String toString() => 'AuthFailure: $message';
 }
-
