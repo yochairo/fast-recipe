@@ -1,104 +1,404 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 
+import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/theme/theme.dart';
+import '../../domain/entities/recipe_generation_result.dart';
+import '../../domain/failures/chat_failure.dart';
+import '../state/chat_providers.dart';
+import '../widgets/recipe_generating_view.dart';
+import '../widgets/recipe_generator_options.dart';
+import '../widgets/recipe_input_bar.dart';
+import '../widgets/recipe_result_view.dart';
 
-class ChatPage extends StatelessWidget {
+class ChatPage extends ConsumerStatefulWidget {
   const ChatPage({super.key});
+
+  @override
+  ConsumerState<ChatPage> createState() => _ChatPageState();
+}
+
+class _ChatPageState extends ConsumerState<ChatPage> {
+  final TextEditingController _promptController = TextEditingController();
+  final ImagePicker _imagePicker = ImagePicker();
+  final SpeechToText _speech = SpeechToText();
+
+  bool _isListening = false;
+  bool _speechAvailable = false;
+  String _textBeforeSpeech = '';
+
+  @override
+  void dispose() {
+    _speech.stop();
+    _promptController.dispose();
+    super.dispose();
+  }
+
+  // ── Speech ────────────────────────────────────────────────────────────
+
+  Future<void> _toggleListening() async {
+    final l10n = ref.read(l10nProvider);
+    final locale = ref.read(localeProvider);
+
+    if (_isListening) {
+      await _speech.stop();
+      if (mounted) setState(() => _isListening = false);
+      return;
+    }
+
+    if (!_speechAvailable) {
+      _speechAvailable = await _speech.initialize(
+        onStatus: (status) {
+          if ((status == 'done' || status == 'notListening') && mounted) {
+            setState(() => _isListening = false);
+          }
+        },
+        onError: (error) {
+          debugPrint('Speech recognition error: ${error.errorMsg}');
+          if (mounted) setState(() => _isListening = false);
+        },
+      );
+    }
+
+    if (!_speechAvailable) {
+      if (mounted) _showSnackBar(l10n.speechNotAvailable);
+      return;
+    }
+
+    _textBeforeSpeech = _promptController.text.trim();
+    final speechLocale = locale.languageCode == 'en' ? 'en_US' : 'es_ES';
+
+    setState(() => _isListening = true);
+    await _speech.listen(
+      listenOptions: SpeechListenOptions(
+        listenMode: ListenMode.dictation,
+        partialResults: true,
+        localeId: speechLocale,
+      ),
+      onResult: (result) {
+        final spoken = result.recognizedWords.trim();
+        final combined = _textBeforeSpeech.isEmpty
+            ? spoken
+            : (spoken.isEmpty
+                ? _textBeforeSpeech
+                : '$_textBeforeSpeech $spoken');
+        _promptController.value = TextEditingValue(
+          text: combined,
+          selection: TextSelection.collapsed(offset: combined.length),
+        );
+      },
+    );
+  }
+
+  // ── Image picking ─────────────────────────────────────────────────────
+
+  Future<void> _showImageSourceSheet() async {
+    final l10n = ref.read(l10nProvider);
+    final colors = context.appColors;
+
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: colors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading:
+                      Icon(Icons.camera_alt_outlined, color: colors.accent),
+                  title: Text(l10n.takePhoto),
+                  onTap: () => Navigator.of(ctx).pop(ImageSource.camera),
+                ),
+                ListTile(
+                  leading:
+                      Icon(Icons.photo_library_outlined, color: colors.accent),
+                  title: Text(l10n.chooseFromGallery),
+                  onTap: () => Navigator.of(ctx).pop(ImageSource.gallery),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (source == null || !mounted) return;
+    await _pickImages(source);
+  }
+
+  Future<void> _pickImages(ImageSource source) async {
+    final l10n = ref.read(l10nProvider);
+    final formNotifier = ref.read(recipeGeneratorFormProvider.notifier);
+
+    try {
+      if (source == ImageSource.gallery) {
+        final files = await _imagePicker.pickMultiImage(
+          imageQuality: 85,
+          maxWidth: 1600,
+        );
+        if (files.isNotEmpty) {
+          formNotifier.addImages(files.map((e) => e.path).toList());
+        }
+      } else {
+        final file = await _imagePicker.pickImage(
+          source: ImageSource.camera,
+          imageQuality: 85,
+          maxWidth: 1600,
+        );
+        if (file != null) formNotifier.addImages([file.path]);
+      }
+    } catch (error) {
+      debugPrint('Image pick error: $error');
+      if (mounted) _showSnackBar(l10n.imagePickError);
+    }
+  }
+
+  // ── Generate ──────────────────────────────────────────────────────────
+
+  Future<void> _onGeneratePressed() async {
+    final l10n = ref.read(l10nProvider);
+    final form = ref.read(recipeGeneratorFormProvider);
+    final prompt = _promptController.text.trim();
+
+    if (_isListening) {
+      await _speech.stop();
+      if (mounted) setState(() => _isListening = false);
+    }
+
+    if (prompt.isEmpty && form.imagePaths.isEmpty) {
+      _showSnackBar(l10n.emptyInputError);
+      return;
+    }
+
+    await ref
+        .read(recipeGeneratorNotifierProvider.notifier)
+        .generate(prompt: prompt);
+  }
+
+  void _onNewRecipe() {
+    _promptController.clear();
+    ref.read(recipeGeneratorNotifierProvider.notifier).resetSession();
+  }
+
+  Future<void> _onSaveRecipe(GeneratedRecipe recipe) async {
+    final locale = ref.read(localeProvider);
+    await ref.read(recipeSaveNotifierProvider.notifier).save(
+          recipe: recipe,
+          languageCode: locale.languageCode,
+        );
+  }
+
+  Future<void> _onImproveRecipe(String prompt) async {
+    await ref
+        .read(recipeGeneratorNotifierProvider.notifier)
+        .improve(prompt: prompt);
+  }
+
+  // ── Helpers ───────────────────────────────────────────────────────────
+
+  void _showSnackBar(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  String _mapFailureMessage(AppLocalizations l10n, Object error) {
+    if (error is ChatFailure) {
+      return switch (error.message) {
+        'SERVICE_NOT_CONNECTED' => l10n.serviceNotConnected,
+        'NETWORK_ERROR' => l10n.networkError,
+        'TIMEOUT' => l10n.timeoutError,
+        'UNAUTHORIZED' => l10n.unauthorizedError,
+        'RATE_LIMIT' => l10n.rateLimitError,
+        'SERVER_ERROR' => l10n.serverError,
+        'NO_AUTH_SESSION' => l10n.unauthorizedError,
+        _ => error.message,
+      };
+    }
+    return error.toString();
+  }
+
+  // ── Build ─────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final l10n = ref.watch(l10nProvider);
+    final form = ref.watch(recipeGeneratorFormProvider);
+    final generationAsync = ref.watch(recipeGeneratorNotifierProvider);
+    final isLoading = generationAsync.isLoading;
+
+    // Show snack on generation errors.
+    ref.listen<AsyncValue<RecipeGenerationResult?>>(
+      recipeGeneratorNotifierProvider,
+      (_, next) {
+        next.whenOrNull(
+          error: (error, _) {
+            if (!mounted) return;
+            _showSnackBar(_mapFailureMessage(l10n, error));
+          },
+        );
+      },
+    );
+
+    // Show snack on save success or error.
+    ref.listen<AsyncValue<bool>>(
+      recipeSaveNotifierProvider,
+      (prev, next) {
+        next.whenOrNull(
+          data: (saved) {
+            if (!mounted || !saved || prev?.valueOrNull == true) return;
+            _showSnackBar(l10n.recipeSavedSuccess);
+            _onNewRecipe();
+          },
+          error: (error, _) {
+            if (!mounted) return;
+            _showSnackBar(_mapFailureMessage(l10n, error));
+          },
+        );
+      },
+    );
+
+    // If we have a result, show the recipe view.
+    final hasResult = generationAsync.valueOrNull != null;
 
     return Scaffold(
       backgroundColor: colors.background,
       appBar: AppBar(
-        title: const Text('Chef IA Asistente'),
+        title: Text(l10n.recipeGeneratorTitle),
         centerTitle: false,
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: colors.accent.withValues(alpha: 0.12),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.auto_awesome,
-                          size: 48,
-                          color: colors.accent,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        'Tu Asistente Culinario',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: colors.text,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        'Dime qué ingredientes tienes en el refrigerador y te sugeriré recetas creativas al instante.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 14,
-                          height: 1.4,
-                          color: colors.secondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+        child: isLoading
+            ? const RecipeGeneratingView()
+            : hasResult
+                ? RecipeResultView(
+                    result: generationAsync.value!,
+                    onNewRecipe: _onNewRecipe,
+                    onSaveRecipe: _onSaveRecipe,
+                    onImproveRecipe: _onImproveRecipe,
+                  )
+                : _buildFormView(colors, l10n, form, isLoading),
+      ),
+    );
+  }
+
+  Widget _buildFormView(
+    AppColorsExtension colors,
+    AppLocalizations l10n,
+    RecipeGeneratorFormState form,
+    bool isLoading,
+  ) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _HeaderBanner(subtitle: l10n.recipeGeneratorSubtitle),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: colors.border),
             ),
-            // Input mockup
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: colors.surface,
-                border: Border(top: BorderSide(color: colors.border)),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.background,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: colors.border),
-                      ),
-                      child: Text(
-                        'Escribe tu consulta o ingredientes...',
-                        style: TextStyle(color: colors.secondary, fontSize: 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const RecipeGeneratorOptions(),
+                const SizedBox(height: 18),
+                RecipeInputBar(
+                  controller: _promptController,
+                  l10n: l10n,
+                  imagePaths: form.imagePaths,
+                  isListening: _isListening,
+                  onPickImage: _showImageSourceSheet,
+                  onToggleListening: _toggleListening,
+                  onRemoveImage: ref
+                      .read(recipeGeneratorFormProvider.notifier)
+                      .removeImageAt,
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  height: 52,
+                  child: ElevatedButton(
+                    onPressed: isLoading ? null : _onGeneratePressed,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: colors.accent,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(28),
                       ),
                     ),
+                    child: isLoading
+                        ? Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Text(l10n.generatingRecipe),
+                            ],
+                          )
+                        : Text(l10n.generateRecipeButton),
                   ),
-                  const SizedBox(width: 8),
-                  CircleAvatar(
-                    backgroundColor: colors.accent,
-                    child: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
+class _HeaderBanner extends StatelessWidget {
+  const _HeaderBanner({required this.subtitle});
+
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: colors.accent.withValues(alpha: 0.14),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(Icons.auto_awesome, size: 22, color: colors.accent),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            subtitle,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.35,
+              color: colors.secondary,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

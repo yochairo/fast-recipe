@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/app.dart';
 import 'core/theme/theme.dart';
+import 'features/chat/presentation/state/chat_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,6 +30,11 @@ Future<void> main() async {
     ),
   );
 
+  const apiBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://fast-recipe-back.onrender.com/api/v1',
+  );
+
   await Supabase.initialize(
     url: supabaseUrl,
     publishableKey: supabasePublishableKey,
@@ -38,6 +44,7 @@ Future<void> main() async {
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(sharedPreferences),
+        apiBaseUrlProvider.overrideWithValue(apiBaseUrl.trim()),
       ],
       child: const FastRecipeApp(),
     ),
