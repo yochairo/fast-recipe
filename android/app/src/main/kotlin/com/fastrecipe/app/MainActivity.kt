@@ -1,4 +1,4 @@
-package com.example.fast_recipe
+package com.fastrecipe.app
 
 import io.flutter.embedding.android.FlutterActivity
 
