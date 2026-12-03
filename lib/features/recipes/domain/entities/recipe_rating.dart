@@ -56,10 +56,7 @@ class RecipeRating extends Equatable {
 
   bool get isRated => rating != null;
 
-  RecipeRating copyWith({
-    int? rating,
-    String? comment,
-  }) {
+  RecipeRating copyWith({int? rating, String? comment}) {
     return RecipeRating(
       id: id,
       recipeId: recipeId,

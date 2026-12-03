@@ -44,10 +44,7 @@ class AuthGate extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CocinayaLogo(
-                variant: CocinayaLogoVariant.stacked,
-                height: 112,
-              ),
+              CocinayaLogo(variant: CocinayaLogoVariant.stacked, height: 112),
               SizedBox(height: 24),
               CircularProgressIndicator(),
             ],

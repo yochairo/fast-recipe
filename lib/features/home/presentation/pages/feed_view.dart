@@ -184,10 +184,7 @@ class _GreetingHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const CocinayaLogo(
-          variant: CocinayaLogoVariant.horizontal,
-          height: 30,
-        ),
+        const CocinayaLogo(variant: CocinayaLogoVariant.horizontal, height: 30),
         const SizedBox(height: 14),
         Text(
           l10n.greeting(name),

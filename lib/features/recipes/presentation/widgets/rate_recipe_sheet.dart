@@ -13,7 +13,8 @@ Future<void> saveRecipeAndPromptRating(
 }) async {
   final l10n = ref.read(l10nProvider);
   final existingList =
-      ref.read(savedRecipeRatingsProvider).valueOrNull ?? const <RecipeRating>[];
+      ref.read(savedRecipeRatingsProvider).valueOrNull ??
+      const <RecipeRating>[];
 
   RecipeRating? entry;
   for (final item in existingList) {

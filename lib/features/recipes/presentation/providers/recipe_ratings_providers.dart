@@ -30,12 +30,13 @@ final getSavedRatingsUseCaseProvider = Provider<GetSavedRatingsUseCase>((ref) {
   return GetSavedRatingsUseCase(ref.watch(recipeRatingsRepositoryProvider));
 });
 
-final saveRecipeToRatingsUseCaseProvider =
-    Provider<SaveRecipeToRatingsUseCase>((ref) {
-      return SaveRecipeToRatingsUseCase(
-        ref.watch(recipeRatingsRepositoryProvider),
-      );
-    });
+final saveRecipeToRatingsUseCaseProvider = Provider<SaveRecipeToRatingsUseCase>(
+  (ref) {
+    return SaveRecipeToRatingsUseCase(
+      ref.watch(recipeRatingsRepositoryProvider),
+    );
+  },
+);
 
 final rateRecipeUseCaseProvider = Provider<RateRecipeUseCase>((ref) {
   return RateRecipeUseCase(ref.watch(recipeRatingsRepositoryProvider));
