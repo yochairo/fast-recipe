@@ -6,7 +6,7 @@ class SaveRecipeUseCase {
 
   final ChatRepository _repository;
 
-  Future<void> call({
+  Future<String> call({
     required GeneratedRecipe recipe,
     required String languageCode,
   }) => _repository.saveRecipe(recipe: recipe, languageCode: languageCode);

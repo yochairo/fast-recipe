@@ -17,7 +17,7 @@ abstract class ChatRemoteDataSource {
     required String sessionId,
   });
 
-  Future<void> saveRecipe({
+  Future<String> saveRecipe({
     required GeneratedRecipe recipe,
     required String languageCode,
   });
@@ -95,7 +95,7 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
   }
 
   @override
-  Future<void> saveRecipe({
+  Future<String> saveRecipe({
     required GeneratedRecipe recipe,
     required String languageCode,
   }) async {
@@ -104,19 +104,25 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
       throw const ChatFailure('NO_AUTH_SESSION');
     }
 
-    await _supabase.from('recipes').insert({
-      'user_id': user.id,
-      'title': recipe.title,
-      'ingredients': RecipeGenerationResultModel.ingredientsToRemoteList(
-        recipe.ingredients,
-      ),
-      'recipes': RecipeGenerationResultModel.recipeToRemoteMap(recipe),
-      'recipe_language': languageCode,
-      'is_public': false,
-      'is_active': true,
-      'created_at': DateTime.now().toUtc().toIso8601String(),
-      'created_by': user.id,
-    });
+    final inserted = await _supabase
+        .from('recipes')
+        .insert({
+          'user_id': user.id,
+          'title': recipe.title,
+          'ingredients': RecipeGenerationResultModel.ingredientsToRemoteList(
+            recipe.ingredients,
+          ),
+          'recipes': RecipeGenerationResultModel.recipeToRemoteMap(recipe),
+          'recipe_language': languageCode,
+          'is_public': false,
+          'is_active': true,
+          'created_at': DateTime.now().toUtc().toIso8601String(),
+          'created_by': user.id,
+        })
+        .select('id')
+        .single();
+
+    return (inserted['id'] ?? '').toString();
   }
 
   RecipeGenerationResultModel _parseResponse(

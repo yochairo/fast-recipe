@@ -41,8 +41,8 @@ class WelcomePage extends ConsumerWidget {
           child: Column(
             children: [
               const Spacer(flex: 2),
-              const ChefHatLogo(size: 110),
-              const SizedBox(height: 28),
+              const ChefHatLogo(size: 120),
+              const SizedBox(height: 24),
               Text(
                 'Tu chef personal con IA.',
                 textAlign: TextAlign.center,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/l10n/locale_provider.dart';
 import '../core/theme/theme.dart';
+import '../core/widgets/cocinaya_logo.dart';
 import '../features/auth/domain/entities/user_profile.dart';
 import '../features/auth/presentation/pages/welcome_page.dart';
 import '../features/auth/presentation/state/auth_providers.dart';
@@ -39,7 +40,19 @@ class AuthGate extends ConsumerWidget {
       },
       loading: () => Scaffold(
         backgroundColor: context.appColors.background,
-        body: const Center(child: CircularProgressIndicator()),
+        body: const Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CocinayaLogo(
+                variant: CocinayaLogoVariant.stacked,
+                height: 112,
+              ),
+              SizedBox(height: 24),
+              CircularProgressIndicator(),
+            ],
+          ),
+        ),
       ),
       error: (_, __) => const WelcomePage(),
     );

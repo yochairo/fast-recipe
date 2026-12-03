@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/cocinaya_logo.dart';
 import '../state/auth_providers.dart';
 import 'sign_in_page.dart';
 
@@ -145,7 +146,14 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 12),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: CocinayaLogo(
+                    variant: CocinayaLogoVariant.horizontal,
+                    height: 36,
+                  ),
+                ),
+                const SizedBox(height: 20),
                 Text(
                   'Comienza tu experiencia',
                   style: TextStyle(

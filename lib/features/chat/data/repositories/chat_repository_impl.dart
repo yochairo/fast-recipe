@@ -47,12 +47,15 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
-  Future<void> saveRecipe({
+  Future<String> saveRecipe({
     required GeneratedRecipe recipe,
     required String languageCode,
   }) async {
     try {
-      await _remote.saveRecipe(recipe: recipe, languageCode: languageCode);
+      return await _remote.saveRecipe(
+        recipe: recipe,
+        languageCode: languageCode,
+      );
     } catch (error) {
       throw _mapInfraError(error);
     }

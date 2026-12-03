@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/cocinaya_logo.dart';
 
 class RecipeGeneratingView extends ConsumerWidget {
   const RecipeGeneratingView({super.key});
@@ -35,10 +36,9 @@ class RecipeGeneratingView extends ConsumerWidget {
                     color: colors.accent,
                   ),
                 ),
-                Icon(
-                  Icons.restaurant_menu_rounded,
-                  size: 34,
-                  color: colors.accent,
+                const CocinayaLogo(
+                  variant: CocinayaLogoVariant.mark,
+                  height: 40,
                 ),
               ],
             ),

@@ -16,8 +16,8 @@ abstract class ChatRepository {
     required String sessionId,
   });
 
-  /// Saves a generated recipe to the user's recipe collection.
-  Future<void> saveRecipe({
+  /// Saves a generated recipe to the user's recipe collection and returns its id.
+  Future<String> saveRecipe({
     required GeneratedRecipe recipe,
     required String languageCode,
   });

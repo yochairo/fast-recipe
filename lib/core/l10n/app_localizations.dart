@@ -170,6 +170,18 @@ class AppLocalizations {
   String get ingredientsTitle => _t('ingredients_title');
   String get instructionsTitle => _t('instructions_title');
   String get tipsTitle => _t('tips_title');
+  String get savedRecipesTitle => _t('saved_recipes_title');
+  String get rateRecipeTitle => _t('rate_recipe_title');
+  String get rateRecipeStarsLabel => _t('rate_recipe_stars_label');
+  String get rateRecipeCommentLabel => _t('rate_recipe_comment_label');
+  String get rateRecipeCommentHint => _t('rate_recipe_comment_hint');
+  String get rateRecipeSubmit => _t('rate_recipe_submit');
+  String get rateRecipeSelectStars => _t('rate_recipe_select_stars');
+  String get rateRecipeSuccess => _t('rate_recipe_success');
+  String get rateButton => _t('rate_button');
+  String get editRatingButton => _t('edit_rating_button');
+  String get unratedBadge => _t('unrated_badge');
+  String get saveButtonShort => _t('save_button_short');
   String calendarRecipesCount(int count) => count == 1
       ? _t('calendar_recipe_singular').replaceAll('{count}', '$count')
       : _t('calendar_recipe_plural').replaceAll('{count}', '$count');
@@ -466,6 +478,18 @@ class AppLocalizations {
       'calendar_recipe_singular': '{count} receta',
       'calendar_recipe_plural': '{count} recetas',
       'turn_info': 'Turno {turn} · {remaining} intentos restantes',
+      'saved_recipes_title': 'Recetas guardadas',
+      'rate_recipe_title': 'Calificar receta',
+      'rate_recipe_stars_label': 'Tu calificación',
+      'rate_recipe_comment_label': 'Comentario (opcional)',
+      'rate_recipe_comment_hint': '¿Qué te pareció esta receta?',
+      'rate_recipe_submit': 'Guardar calificación',
+      'rate_recipe_select_stars': 'Selecciona al menos 1 estrella',
+      'rate_recipe_success': 'Calificación guardada',
+      'rate_button': 'Calificar',
+      'edit_rating_button': 'Editar calificación',
+      'unrated_badge': 'Sin calificar',
+      'save_button_short': 'Guardar',
     },
     'en': {
       'nav_home': 'Home',
@@ -631,6 +655,18 @@ class AppLocalizations {
       'calendar_recipe_singular': '{count} recipe',
       'calendar_recipe_plural': '{count} recipes',
       'turn_info': 'Turn {turn} · {remaining} attempts remaining',
+      'saved_recipes_title': 'Saved recipes',
+      'rate_recipe_title': 'Rate recipe',
+      'rate_recipe_stars_label': 'Your rating',
+      'rate_recipe_comment_label': 'Comment (optional)',
+      'rate_recipe_comment_hint': 'How did you like this recipe?',
+      'rate_recipe_submit': 'Save rating',
+      'rate_recipe_select_stars': 'Select at least 1 star',
+      'rate_recipe_success': 'Rating saved',
+      'rate_button': 'Rate',
+      'edit_rating_button': 'Edit rating',
+      'unrated_badge': 'Not rated',
+      'save_button_short': 'Save',
     },
   };
 }

@@ -1,7 +1,11 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../core/l10n/locale_provider.dart';
+import '../../../calendar/presentation/state/calendar_providers.dart';
+import '../../../recipes/presentation/providers/recipe_ratings_providers.dart';
 import '../../data/datasources/chat_remote_data_source.dart';
 import '../../data/repositories/chat_repository_impl.dart';
 import '../../domain/entities/recipe_generation_request.dart';
@@ -139,6 +143,7 @@ final recipeGeneratorNotifierProvider =
 
 class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
   String _sessionId = '';
+  String? _lastSavedRecipeId;
 
   @override
   Future<RecipeGenerationResult?> build() async => null;
@@ -146,8 +151,28 @@ class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
   /// Current session id (exposed for the UI to know if we are in a session).
   String get sessionId => _sessionId;
 
+  /// Id of the auto-saved recipe in the `recipes` table for the current result.
+  String? get lastSavedRecipeId => _lastSavedRecipeId;
+
+  Future<void> _autoSaveIfValid(RecipeGenerationResult result) async {
+    final recipe = result.recipe;
+    if (recipe == null || result.exceptions.trim().isNotEmpty) return;
+
+    try {
+      final languageCode = ref.read(localeProvider).languageCode;
+      final id = await ref
+          .read(saveRecipeUseCaseProvider)
+          .call(recipe: recipe, languageCode: languageCode);
+      _lastSavedRecipeId = id;
+      ref.invalidate(calendarRecipesProvider);
+    } catch (error) {
+      debugPrint('Auto-save generated recipe failed: $error');
+    }
+  }
+
   Future<void> generate({required String prompt}) async {
     final form = ref.read(recipeGeneratorFormProvider);
+    _lastSavedRecipeId = null;
     ref.read(recipeSaveNotifierProvider.notifier).reset();
 
     state = const AsyncValue.loading();
@@ -172,6 +197,7 @@ class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
 
       // Persist the session id for subsequent turns.
       _sessionId = result.sessionId;
+      await _autoSaveIfValid(result);
       return result;
     });
   }
@@ -179,6 +205,7 @@ class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
   /// Sends only the improvement prompt along with the active session id.
   Future<void> improve({required String prompt}) async {
     final previous = state;
+    _lastSavedRecipeId = null;
     ref.read(recipeSaveNotifierProvider.notifier).reset();
 
     state = const AsyncValue<RecipeGenerationResult?>.loading()
@@ -188,6 +215,7 @@ class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
           .read(generateRecipeFromTextUseCaseProvider)
           .call(prompt: prompt, sessionId: _sessionId);
       _sessionId = result.sessionId;
+      await _autoSaveIfValid(result);
       state = AsyncValue.data(result);
     } catch (error, stackTrace) {
       state = AsyncValue<RecipeGenerationResult?>.error(
@@ -200,6 +228,7 @@ class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
   /// Resets session so the next call starts fresh.
   void resetSession() {
     _sessionId = '';
+    _lastSavedRecipeId = null;
     state = const AsyncValue.data(null);
     ref.read(recipeSaveNotifierProvider.notifier).reset();
     ref.read(recipeGeneratorFormProvider.notifier).clearImages();
@@ -221,9 +250,18 @@ class RecipeSaveNotifier extends AsyncNotifier<bool> {
   }) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
-      await ref
-          .read(saveRecipeUseCaseProvider)
-          .call(recipe: recipe, languageCode: languageCode);
+      var recipeId = ref
+          .read(recipeGeneratorNotifierProvider.notifier)
+          .lastSavedRecipeId;
+
+      if (recipeId == null || recipeId.isEmpty) {
+        recipeId = await ref
+            .read(saveRecipeUseCaseProvider)
+            .call(recipe: recipe, languageCode: languageCode);
+        ref.invalidate(calendarRecipesProvider);
+      }
+
+      await ref.read(savedRecipeRatingsProvider.notifier).saveRecipe(recipeId);
       return true;
     });
   }

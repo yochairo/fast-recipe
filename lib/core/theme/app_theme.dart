@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'app_colors.dart';
 
 abstract final class AppTheme {
@@ -25,6 +26,9 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: colors.background,
       canvasColor: colors.surface,
       dividerColor: colors.border,
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: colors.primary,
+      ),
       dividerTheme: const DividerThemeData(
         color: AppColors.lightBorder,
         thickness: 1,
@@ -34,6 +38,7 @@ abstract final class AppTheme {
         backgroundColor: AppColors.lightBackground,
         surfaceTintColor: Colors.transparent,
         foregroundColor: AppColors.lightText,
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
         elevation: 0,
         centerTitle: true,
       ),
@@ -68,6 +73,9 @@ abstract final class AppTheme {
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: colors.primary),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: colors.surface,
@@ -101,11 +109,11 @@ abstract final class AppTheme {
     const colors = AppColorsExtension.dark;
     final colorScheme = const ColorScheme.dark().copyWith(
       primary: colors.primary,
-      onPrimary: colors.background,
+      onPrimary: Colors.white,
       secondary: colors.secondary,
       onSecondary: colors.background,
       tertiary: colors.accent,
-      onTertiary: colors.background,
+      onTertiary: Colors.white,
       surface: colors.surface,
       onSurface: colors.text,
       error: colors.error,
@@ -120,6 +128,9 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: colors.background,
       canvasColor: colors.surface,
       dividerColor: colors.border,
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: colors.primary,
+      ),
       dividerTheme: const DividerThemeData(
         color: AppColors.darkBorder,
         thickness: 1,
@@ -129,6 +140,7 @@ abstract final class AppTheme {
         backgroundColor: AppColors.darkBackground,
         surfaceTintColor: Colors.transparent,
         foregroundColor: AppColors.darkText,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
         elevation: 0,
         centerTitle: true,
       ),
@@ -143,7 +155,7 @@ abstract final class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: colors.primary,
-          foregroundColor: colors.background,
+          foregroundColor: Colors.white,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
@@ -162,6 +174,9 @@ abstract final class AppTheme {
           ),
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: colors.primary),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,

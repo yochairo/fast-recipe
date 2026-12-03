@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../recipes/domain/entities/recipe_rating.dart';
+import '../../../recipes/presentation/providers/recipe_ratings_providers.dart';
+import '../../../recipes/presentation/widgets/rate_recipe_sheet.dart';
 import '../../domain/entities/saved_recipe.dart';
 import '../state/calendar_providers.dart';
 import '../widgets/calendar_month_grid.dart';
@@ -57,6 +60,10 @@ class CalendarPage extends ConsumerWidget {
     final focusedMonth = ref.watch(focusedCalendarMonthProvider);
 
     final allRecipes = recipesAsync.valueOrNull ?? const <SavedRecipe>[];
+    final savedRatings =
+        ref.watch(savedRecipeRatingsProvider).valueOrNull ??
+        const <RecipeRating>[];
+    final savedRecipeIds = savedRatings.map((e) => e.recipeId).toSet();
     final daysWithRecipes = allRecipes.map((r) => _dayKey(r.createdAt)).toSet();
     final dayRecipes = allRecipes
         .where((r) => _dayKey(r.createdAt) == selectedDay)
@@ -141,6 +148,15 @@ class CalendarPage extends ConsumerWidget {
                     padding: const EdgeInsets.only(bottom: 10),
                     child: _RecipeDayCard(
                       recipe: recipe,
+                      isSaved: savedRecipeIds.contains(recipe.id),
+                      saveTooltip: savedRecipeIds.contains(recipe.id)
+                          ? l10n.rateButton
+                          : l10n.saveButtonShort,
+                      onSaveTap: () => saveRecipeAndPromptRating(
+                        context,
+                        ref,
+                        recipeId: recipe.id,
+                      ),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => SavedRecipeDetailPage(recipe: recipe),
@@ -158,9 +174,18 @@ class CalendarPage extends ConsumerWidget {
 }
 
 class _RecipeDayCard extends StatelessWidget {
-  const _RecipeDayCard({required this.recipe, required this.onTap});
+  const _RecipeDayCard({
+    required this.recipe,
+    required this.isSaved,
+    required this.saveTooltip,
+    required this.onSaveTap,
+    required this.onTap,
+  });
 
   final SavedRecipe recipe;
+  final bool isSaved;
+  final String saveTooltip;
+  final VoidCallback onSaveTap;
   final VoidCallback onTap;
 
   @override
@@ -236,6 +261,16 @@ class _RecipeDayCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
+            IconButton(
+              onPressed: onSaveTap,
+              tooltip: saveTooltip,
+              icon: Icon(
+                isSaved
+                    ? Icons.bookmark_rounded
+                    : Icons.bookmark_border_rounded,
+                color: isSaved ? colors.accent : colors.secondary,
+              ),
+            ),
             Icon(Icons.chevron_right_rounded, color: colors.secondary),
           ],
         ),

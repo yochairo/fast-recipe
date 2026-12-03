@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../recipes/domain/entities/recipe_rating.dart';
+import '../../../recipes/presentation/providers/recipe_ratings_providers.dart';
+import '../../../recipes/presentation/widgets/rate_recipe_sheet.dart';
 import '../../domain/entities/saved_recipe.dart';
 
 class SavedRecipeDetailPage extends ConsumerWidget {
@@ -14,10 +17,28 @@ class SavedRecipeDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.appColors;
     final l10n = ref.watch(l10nProvider);
+    final savedRatings =
+        ref.watch(savedRecipeRatingsProvider).valueOrNull ??
+        const <RecipeRating>[];
+    final isSaved = savedRatings.any((r) => r.recipeId == recipe.id);
 
     return Scaffold(
       backgroundColor: colors.background,
-      appBar: AppBar(title: Text(recipe.title), centerTitle: false),
+      appBar: AppBar(
+        title: Text(recipe.title),
+        centerTitle: false,
+        actions: [
+          IconButton(
+            onPressed: () =>
+                saveRecipeAndPromptRating(context, ref, recipeId: recipe.id),
+            tooltip: isSaved ? l10n.rateButton : l10n.saveButtonShort,
+            icon: Icon(
+              isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+              color: isSaved ? colors.accent : null,
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -297,8 +318,9 @@ class _TipsSection extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: colors.accent.withValues(alpha: 0.08),
+          color: colors.surfaceVariant,
           borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: colors.highlight.withValues(alpha: 0.45)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

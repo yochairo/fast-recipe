@@ -6,6 +6,7 @@ import 'package:speech_to_text/speech_to_text.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/cocinaya_logo.dart';
 import '../../domain/entities/recipe_generation_result.dart';
 import '../../domain/failures/chat_failure.dart';
 import '../state/chat_providers.dart';
@@ -380,12 +381,15 @@ class _HeaderBanner extends StatelessWidget {
     return Row(
       children: [
         Container(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(9),
           decoration: BoxDecoration(
-            color: colors.accent.withValues(alpha: 0.14),
+            color: colors.brandOrange.withValues(alpha: 0.14),
             shape: BoxShape.circle,
           ),
-          child: Icon(Icons.auto_awesome, size: 22, color: colors.accent),
+          child: const CocinayaLogo(
+            variant: CocinayaLogoVariant.mark,
+            height: 24,
+          ),
         ),
         const SizedBox(width: 12),
         Expanded(

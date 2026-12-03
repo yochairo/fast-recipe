@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/cocinaya_logo.dart';
 import '../../../auth/domain/entities/user_profile.dart';
 import '../../../auth/presentation/state/auth_providers.dart';
 import '../widgets/profile_preferences_form.dart';
@@ -51,10 +52,9 @@ class CompleteProfilePage extends ConsumerWidget {
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.restaurant_menu_rounded,
-                      color: colors.primary,
-                      size: 28,
+                    const CocinayaLogo(
+                      variant: CocinayaLogoVariant.mark,
+                      height: 30,
                     ),
                     const SizedBox(width: 12),
                     Expanded(

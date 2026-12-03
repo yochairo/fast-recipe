@@ -3,12 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/cocinaya_logo.dart';
 import '../../../auth/presentation/state/auth_providers.dart';
 import '../../../calendar/domain/entities/saved_recipe.dart';
 import '../../../calendar/presentation/pages/saved_recipe_detail_page.dart';
 import '../../../calendar/presentation/state/calendar_providers.dart';
 import '../../../chat/domain/entities/recipe_generation_request.dart';
 import '../../../chat/presentation/state/chat_providers.dart';
+import '../../../recipes/domain/entities/recipe_rating.dart';
+import '../../../recipes/presentation/providers/recipe_ratings_providers.dart';
+import '../../../recipes/presentation/widgets/rate_recipe_sheet.dart';
 
 class FeedView extends ConsumerStatefulWidget {
   const FeedView({super.key, required this.onNavigateToTab});
@@ -48,6 +52,10 @@ class _FeedViewState extends ConsumerState<FeedView> {
     final currentUser = ref.watch(authNotifierProvider).valueOrNull;
     final recipesAsync = ref.watch(calendarRecipesProvider);
     final allRecipes = recipesAsync.valueOrNull ?? const <SavedRecipe>[];
+    final savedRatings =
+        ref.watch(savedRecipeRatingsProvider).valueOrNull ??
+        const <RecipeRating>[];
+    final savedRecipeIds = savedRatings.map((e) => e.recipeId).toSet();
 
     final filteredRecipes = _query.isEmpty
         ? allRecipes.take(5).toList()
@@ -138,6 +146,15 @@ class _FeedViewState extends ConsumerState<FeedView> {
                     padding: const EdgeInsets.only(bottom: 10),
                     child: _RecentRecipeCard(
                       recipe: recipe,
+                      isSaved: savedRecipeIds.contains(recipe.id),
+                      saveTooltip: savedRecipeIds.contains(recipe.id)
+                          ? l10n.rateButton
+                          : l10n.saveButtonShort,
+                      onSaveTap: () => saveRecipeAndPromptRating(
+                        context,
+                        ref,
+                        recipeId: recipe.id,
+                      ),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => SavedRecipeDetailPage(recipe: recipe),
@@ -167,6 +184,11 @@ class _GreetingHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const CocinayaLogo(
+          variant: CocinayaLogoVariant.horizontal,
+          height: 30,
+        ),
+        const SizedBox(height: 14),
         Text(
           l10n.greeting(name),
           style: TextStyle(
@@ -252,14 +274,17 @@ class _HeroGeneratorCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [colors.accent, colors.primary],
+          colors: [
+            colors.primary,
+            Color.lerp(colors.brandGreen, const Color(0xFF1E5438), 0.5)!,
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: colors.accent.withValues(alpha: 0.25),
+            color: colors.brandGreen.withValues(alpha: 0.28),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
@@ -271,15 +296,14 @@ class _HeroGeneratorCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
+                  color: Colors.white.withValues(alpha: 0.94),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Icon(
-                  Icons.auto_awesome,
-                  color: Colors.white,
-                  size: 22,
+                child: const CocinayaLogo(
+                  variant: CocinayaLogoVariant.mark,
+                  height: 24,
                 ),
               ),
               const SizedBox(width: 12),
@@ -308,8 +332,8 @@ class _HeroGeneratorCard extends StatelessWidget {
           ElevatedButton.icon(
             onPressed: onTap,
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: colors.primary,
+              backgroundColor: colors.highlight,
+              foregroundColor: AppColors.brandEspresso,
               elevation: 0,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
               shape: RoundedRectangleBorder(
@@ -413,7 +437,7 @@ class _QuickIdeaCard extends StatelessWidget {
         width: 104,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: colors.surface,
+          color: colors.surfaceVariant,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: colors.border),
         ),
@@ -440,9 +464,18 @@ class _QuickIdeaCard extends StatelessWidget {
 }
 
 class _RecentRecipeCard extends StatelessWidget {
-  const _RecentRecipeCard({required this.recipe, required this.onTap});
+  const _RecentRecipeCard({
+    required this.recipe,
+    required this.isSaved,
+    required this.saveTooltip,
+    required this.onSaveTap,
+    required this.onTap,
+  });
 
   final SavedRecipe recipe;
+  final bool isSaved;
+  final String saveTooltip;
+  final VoidCallback onSaveTap;
   final VoidCallback onTap;
 
   @override
@@ -496,6 +529,16 @@ class _RecentRecipeCard extends StatelessWidget {
                     style: TextStyle(fontSize: 12, color: colors.secondary),
                   ),
                 ],
+              ),
+            ),
+            IconButton(
+              onPressed: onSaveTap,
+              tooltip: saveTooltip,
+              icon: Icon(
+                isSaved
+                    ? Icons.bookmark_rounded
+                    : Icons.bookmark_border_rounded,
+                color: isSaved ? colors.accent : colors.secondary,
               ),
             ),
             Icon(Icons.chevron_right_rounded, color: colors.secondary),
