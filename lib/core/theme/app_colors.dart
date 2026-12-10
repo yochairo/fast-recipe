@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {
-  // Brand Core Colors (from CocinAYA logos & landing palette)
+  // Brand Core Colors (from cocinaYa logos & landing palette)
   static const Color brandOrange = Color(0xFFD86D29);
   static const Color brandEspresso = Color(0xFF2C1811);
   static const Color brandGreen = Color(0xFF2F7A52);

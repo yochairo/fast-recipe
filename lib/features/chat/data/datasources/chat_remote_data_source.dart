@@ -1,6 +1,10 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart' as dio_pkg;
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../domain/entities/recipe_generation_request.dart';
 import '../../domain/entities/recipe_generation_result.dart';
 import '../../domain/failures/chat_failure.dart';
 import '../models/recipe_generation_result_model.dart';
@@ -9,12 +13,14 @@ abstract class ChatRemoteDataSource {
   Future<RecipeGenerationResultModel> generateFromText({
     required String prompt,
     required String sessionId,
+    RecipeGenerationContext? context,
   });
 
   Future<RecipeGenerationResultModel> generateFromImage({
     required String prompt,
     required String imagePath,
     required String sessionId,
+    RecipeGenerationContext? context,
   });
 
   Future<String> saveRecipe({
@@ -47,16 +53,53 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
     return session.accessToken;
   }
 
+  void _logRequest({
+    required String method,
+    required String path,
+    required Map<String, dynamic> payload,
+  }) {
+    if (!kDebugMode) return;
+    final url = '${_dio.options.baseUrl}$path';
+    debugPrint('=== [RecipeService] $method $url ===');
+    debugPrint('[RecipeService] Payload: ${jsonEncode(payload)}');
+  }
+
+  Map<String, dynamic> _contextToRemoteMap(RecipeGenerationContext context) {
+    return {
+      'language_code': context.languageCode,
+      'prep_time': context.prepTime.key,
+      'chef_style': context.chefStyle.key,
+      'meal_type': context.mealType.key,
+      'servings': context.servings,
+      'preferences': {
+        'favorite_cuisines': context.favoriteCuisines,
+        'allergies': context.allergies,
+        if (context.dietType != null) 'diet_type': context.dietType,
+        if (context.cookingLevel != null) 'cooking_level': context.cookingLevel,
+        'disliked_ingredients': context.dislikedIngredients,
+      },
+    };
+  }
+
   @override
   Future<RecipeGenerationResultModel> generateFromText({
     required String prompt,
     required String sessionId,
+    RecipeGenerationContext? context,
   }) async {
     final token = _getBearerToken();
+    final payload = <String, dynamic>{
+      'session_id': sessionId,
+      'prompt': prompt,
+      if (context != null) 'context': _contextToRemoteMap(context),
+    };
+    const path = '/recipes/generate/text';
+
+    _logRequest(method: 'POST', path: path, payload: payload);
 
     final response = await _dio.post<Map<String, dynamic>>(
-      '/recipes/generate/text',
-      data: {'session_id': sessionId, 'prompt': prompt},
+      path,
+      data: payload,
       options: dio_pkg.Options(
         headers: {
           'Authorization': 'Bearer $token',
@@ -73,20 +116,36 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
     required String prompt,
     required String imagePath,
     required String sessionId,
+    RecipeGenerationContext? context,
   }) async {
     final token = _getBearerToken();
+    final filename = imagePath.split('/').last;
+    final contextMap = context != null ? _contextToRemoteMap(context) : null;
+    const path = '/recipes/generate';
+
+    _logRequest(
+      method: 'POST (multipart)',
+      path: path,
+      payload: {
+        'session_id': sessionId,
+        'prompt': prompt,
+        if (contextMap != null) 'context': contextMap,
+        'image': {'path': imagePath, 'filename': filename},
+      },
+    );
 
     final formData = dio_pkg.FormData.fromMap({
       'prompt': prompt,
       'session_id': sessionId,
+      if (contextMap != null) 'context': jsonEncode(contextMap),
       'image': await dio_pkg.MultipartFile.fromFile(
         imagePath,
-        filename: imagePath.split('/').last,
+        filename: filename,
       ),
     });
 
     final response = await _dio.post<Map<String, dynamic>>(
-      '/recipes/generate',
+      path,
       data: formData,
       options: dio_pkg.Options(headers: {'Authorization': 'Bearer $token'}),
     );

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/l10n/locale_provider.dart';
+import '../../../auth/presentation/state/auth_providers.dart';
 import '../../../calendar/presentation/state/calendar_providers.dart';
 import '../../../recipes/presentation/providers/recipe_ratings_providers.dart';
 import '../../data/datasources/chat_remote_data_source.dart';
@@ -170,8 +171,26 @@ class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
     }
   }
 
+  RecipeGenerationContext _buildInitialContext(RecipeGeneratorFormState form) {
+    final prefs = ref.read(authNotifierProvider).asData?.value?.parsedPreferences;
+    return RecipeGenerationContext(
+      languageCode: ref.read(localeProvider).languageCode,
+      prepTime: form.prepTime,
+      chefStyle: form.chefStyle,
+      mealType: form.mealType,
+      servings: form.servings,
+      favoriteCuisines: prefs?.favoriteCuisines ?? const [],
+      allergies: prefs?.allergies ?? const [],
+      dietType: prefs?.dietType,
+      cookingLevel: prefs?.cookingLevel,
+      dislikedIngredients: prefs?.dislikedIngredients ?? const [],
+    );
+  }
+
   Future<void> generate({required String prompt}) async {
     final form = ref.read(recipeGeneratorFormProvider);
+    final initialContext =
+        _sessionId.isEmpty ? _buildInitialContext(form) : null;
     _lastSavedRecipeId = null;
     ref.read(recipeSaveNotifierProvider.notifier).reset();
 
@@ -188,11 +207,16 @@ class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
               prompt: prompt,
               imagePath: form.imagePaths.first,
               sessionId: _sessionId,
+              context: initialContext,
             );
       } else {
         result = await ref
             .read(generateRecipeFromTextUseCaseProvider)
-            .call(prompt: prompt, sessionId: _sessionId);
+            .call(
+              prompt: prompt,
+              sessionId: _sessionId,
+              context: initialContext,
+            );
       }
 
       // Persist the session id for subsequent turns.

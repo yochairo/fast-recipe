@@ -82,3 +82,43 @@ class RecipeGenerationRequest extends Equatable {
     languageCode,
   ];
 }
+
+class RecipeGenerationContext extends Equatable {
+  const RecipeGenerationContext({
+    required this.languageCode,
+    required this.prepTime,
+    required this.chefStyle,
+    required this.mealType,
+    required this.servings,
+    this.favoriteCuisines = const [],
+    this.allergies = const [],
+    this.dietType,
+    this.cookingLevel,
+    this.dislikedIngredients = const [],
+  });
+
+  final String languageCode;
+  final PrepTimeOption prepTime;
+  final ChefStyleOption chefStyle;
+  final MealTypeOption mealType;
+  final int servings;
+  final List<String> favoriteCuisines;
+  final List<String> allergies;
+  final String? dietType;
+  final String? cookingLevel;
+  final List<String> dislikedIngredients;
+
+  @override
+  List<Object?> get props => [
+    languageCode,
+    prepTime,
+    chefStyle,
+    mealType,
+    servings,
+    favoriteCuisines,
+    allergies,
+    dietType,
+    cookingLevel,
+    dislikedIngredients,
+  ];
+}

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../domain/entities/recipe_generation_request.dart';
 import '../../domain/entities/recipe_generation_result.dart';
 import '../../domain/failures/chat_failure.dart';
 import '../../domain/repositories/chat_repository.dart';
@@ -18,11 +19,13 @@ class ChatRepositoryImpl implements ChatRepository {
   Future<RecipeGenerationResult> generateFromText({
     required String prompt,
     required String sessionId,
+    RecipeGenerationContext? context,
   }) async {
     try {
       return await _remote.generateFromText(
         prompt: prompt,
         sessionId: sessionId,
+        context: context,
       );
     } catch (error) {
       throw _mapInfraError(error);
@@ -34,12 +37,14 @@ class ChatRepositoryImpl implements ChatRepository {
     required String prompt,
     required String imagePath,
     required String sessionId,
+    RecipeGenerationContext? context,
   }) async {
     try {
       return await _remote.generateFromImage(
         prompt: prompt,
         imagePath: imagePath,
         sessionId: sessionId,
+        context: context,
       );
     } catch (error) {
       throw _mapInfraError(error);

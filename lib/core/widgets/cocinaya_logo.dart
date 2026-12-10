@@ -45,7 +45,7 @@ class CocinayaLogo extends StatelessWidget {
       width: width,
       fit: fit,
       filterQuality: FilterQuality.medium,
-      semanticLabel: 'CocinAYA',
+      semanticLabel: 'cocinaYa',
     );
   }
 }

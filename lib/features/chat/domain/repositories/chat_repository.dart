@@ -1,3 +1,4 @@
+import '../entities/recipe_generation_request.dart';
 import '../entities/recipe_generation_result.dart';
 
 abstract class ChatRepository {
@@ -6,6 +7,7 @@ abstract class ChatRepository {
   Future<RecipeGenerationResult> generateFromText({
     required String prompt,
     required String sessionId,
+    RecipeGenerationContext? context,
   });
 
   /// Generates a recipe from an image + text prompt (multipart form-data).
@@ -14,6 +16,7 @@ abstract class ChatRepository {
     required String prompt,
     required String imagePath,
     required String sessionId,
+    RecipeGenerationContext? context,
   });
 
   /// Saves a generated recipe to the user's recipe collection and returns its id.
