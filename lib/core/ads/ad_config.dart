@@ -41,12 +41,10 @@ class AdConfig {
           : _testAndroidBannerUnitId;
     }
     return defaultTargetPlatform == TargetPlatform.iOS
-        ? (iosBannerUnitId.isNotEmpty
-            ? iosBannerUnitId
-            : _testIosBannerUnitId)
+        ? (iosBannerUnitId.isNotEmpty ? iosBannerUnitId : _testIosBannerUnitId)
         : (androidBannerUnitId.isNotEmpty
-            ? androidBannerUnitId
-            : _testAndroidBannerUnitId);
+              ? androidBannerUnitId
+              : _testAndroidBannerUnitId);
   }
 
   String get rewardedAdUnitId {
@@ -57,11 +55,11 @@ class AdConfig {
     }
     return defaultTargetPlatform == TargetPlatform.iOS
         ? (iosRewardedUnitId.isNotEmpty
-            ? iosRewardedUnitId
-            : _testIosRewardedUnitId)
+              ? iosRewardedUnitId
+              : _testIosRewardedUnitId)
         : (androidRewardedUnitId.isNotEmpty
-            ? androidRewardedUnitId
-            : _testAndroidRewardedUnitId);
+              ? androidRewardedUnitId
+              : _testAndroidRewardedUnitId);
   }
 }
 

@@ -12,10 +12,7 @@ import 'ad_config.dart';
 /// style. If the ad fails to load or the platform is unsupported, collapses
 /// cleanly.
 class AdBannerWidget extends ConsumerStatefulWidget {
-  const AdBannerWidget({
-    super.key,
-    this.adSize = AdSize.largeBanner,
-  });
+  const AdBannerWidget({super.key, this.adSize = AdSize.largeBanner});
 
   final AdSize adSize;
 
@@ -105,11 +102,7 @@ class _AdBannerWidgetState extends ConsumerState<AdBannerWidget> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.campaign_outlined,
-            size: 20,
-            color: colors.secondary,
-          ),
+          Icon(Icons.campaign_outlined, size: 20, color: colors.secondary),
           const SizedBox(width: 8),
           Text(
             l10n.adSpaceLabel,

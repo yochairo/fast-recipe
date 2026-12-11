@@ -194,10 +194,9 @@ class AppLocalizations {
   String get editRatingButton => _t('edit_rating_button');
   String get unratedBadge => _t('unrated_badge');
   String get saveButtonShort => _t('save_button_short');
-  String dailyQuotaRemaining(int count) => (count == 1
-          ? _t('daily_quota_singular')
-          : _t('daily_quota_plural'))
-      .replaceAll('{count}', '$count');
+  String dailyQuotaRemaining(int count) =>
+      (count == 1 ? _t('daily_quota_singular') : _t('daily_quota_plural'))
+          .replaceAll('{count}', '$count');
   String get dailyQuotaEmpty => _t('daily_quota_empty');
   String get unlimitedPlanBadge => _t('unlimited_plan_badge');
   String get watchAdForRecipe => _t('watch_ad_for_recipe');
@@ -627,8 +626,7 @@ class AppLocalizations {
       'nickname_required_error': 'Please enter a nickname',
       'nickname_min_length_error': 'Nickname must be at least 2 characters',
       'country_title': 'Country',
-      'country_subtitle':
-          'To show your location and tailor regional recipes.',
+      'country_subtitle': 'To show your location and tailor regional recipes.',
       'search_country_label': 'Search country',
       'search_country_hint': 'E.g. Mexico, Colombia, Spain...',
       'favorite_food_title': 'Favorite food',
@@ -716,8 +714,7 @@ class AppLocalizations {
       'filter_all': 'See all',
       'filter_favorites': 'Favorites',
       'no_favorite_recipes_title': 'No favorite recipes yet',
-      'no_favorite_recipes_hint':
-          'Save or rate your recipes to see them here.',
+      'no_favorite_recipes_hint': 'Save or rate your recipes to see them here.',
       'no_search_results_title': 'No results',
       'no_search_results_hint': 'Try another name or ingredient.',
       'calendar_expand_month': 'Month view',

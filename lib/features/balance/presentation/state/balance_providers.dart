@@ -10,10 +10,10 @@ import '../../domain/usecases/consume_recipe_credit_use_case.dart';
 import '../../domain/usecases/get_balance_use_case.dart';
 import '../../domain/usecases/grant_ad_reward_use_case.dart';
 
-final balanceRemoteDataSourceProvider = Provider<BalanceRemoteDataSource>((ref) {
-  return BalanceRemoteDataSourceImpl(
-    supabaseClient: Supabase.instance.client,
-  );
+final balanceRemoteDataSourceProvider = Provider<BalanceRemoteDataSource>((
+  ref,
+) {
+  return BalanceRemoteDataSourceImpl(supabaseClient: Supabase.instance.client);
 });
 
 final balanceRepositoryProvider = Provider<BalanceRepository>((ref) {
@@ -26,10 +26,11 @@ final getBalanceUseCaseProvider = Provider<GetBalanceUseCase>((ref) {
   return GetBalanceUseCase(ref.watch(balanceRepositoryProvider));
 });
 
-final consumeRecipeCreditUseCaseProvider =
-    Provider<ConsumeRecipeCreditUseCase>((ref) {
-      return ConsumeRecipeCreditUseCase(ref.watch(balanceRepositoryProvider));
-    });
+final consumeRecipeCreditUseCaseProvider = Provider<ConsumeRecipeCreditUseCase>(
+  (ref) {
+    return ConsumeRecipeCreditUseCase(ref.watch(balanceRepositoryProvider));
+  },
+);
 
 final grantAdRewardUseCaseProvider = Provider<GrantAdRewardUseCase>((ref) {
   return GrantAdRewardUseCase(ref.watch(balanceRepositoryProvider));

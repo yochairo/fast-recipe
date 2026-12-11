@@ -179,7 +179,11 @@ class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
   }
 
   RecipeGenerationContext _buildInitialContext(RecipeGeneratorFormState form) {
-    final prefs = ref.read(authNotifierProvider).asData?.value?.parsedPreferences;
+    final prefs = ref
+        .read(authNotifierProvider)
+        .asData
+        ?.value
+        ?.parsedPreferences;
     return RecipeGenerationContext(
       languageCode: ref.read(localeProvider).languageCode,
       prepTime: form.prepTime,

@@ -43,10 +43,7 @@ class FeedView extends ConsumerWidget {
                 l10n: l10n,
               ),
               const SizedBox(height: 20),
-              _HeroGeneratorCard(
-                l10n: l10n,
-                onTap: () => onNavigateToTab(2),
-              ),
+              _HeroGeneratorCard(l10n: l10n, onTap: () => onNavigateToTab(2)),
               const SizedBox(height: 24),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -72,10 +69,7 @@ class FeedView extends ConsumerWidget {
                   child: Center(child: CircularProgressIndicator()),
                 )
               else if (recentRecipes.isEmpty)
-                _EmptyRecipesCard(
-                  l10n: l10n,
-                  onTap: () => onNavigateToTab(2),
-                )
+                _EmptyRecipesCard(l10n: l10n, onTap: () => onNavigateToTab(2))
               else
                 ...recentRecipes.map(
                   (recipe) => Padding(
