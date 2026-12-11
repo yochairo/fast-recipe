@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/app.dart';
+import 'core/ads/ad_config.dart';
 import 'core/theme/theme.dart';
 import 'features/chat/presentation/state/chat_providers.dart';
 
@@ -36,6 +40,24 @@ Future<void> main() async {
     defaultValue: 'https://fast-recipe-back.onrender.com/api/v1',
   );
 
+  const adConfig = AdConfig(
+    androidBannerUnitId: String.fromEnvironment('ADMOB_BANNER_UNIT_ID_ANDROID'),
+    iosBannerUnitId: String.fromEnvironment('ADMOB_BANNER_UNIT_ID_IOS'),
+    androidRewardedUnitId: String.fromEnvironment(
+      'ADMOB_REWARDED_UNIT_ID_ANDROID',
+    ),
+    iosRewardedUnitId: String.fromEnvironment('ADMOB_REWARDED_UNIT_ID_IOS'),
+  );
+
+  if (AdConfig.isSupportedPlatform) {
+    unawaited(
+      MobileAds.instance.initialize().catchError((Object error) {
+        debugPrint('MobileAds init error: $error');
+        return InitializationStatus(<String, AdapterStatus>{});
+      }),
+    );
+  }
+
   await Supabase.initialize(
     url: supabaseUrl,
     publishableKey: supabasePublishableKey,
@@ -46,6 +68,7 @@ Future<void> main() async {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(sharedPreferences),
         apiBaseUrlProvider.overrideWithValue(apiBaseUrl.trim()),
+        adConfigProvider.overrideWithValue(adConfig),
       ],
       child: const FastRecipeApp(),
     ),

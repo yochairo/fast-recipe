@@ -7,6 +7,7 @@ class UserPreferences extends Equatable {
     this.dietType,
     this.cookingLevel,
     this.dislikedIngredients = const [],
+    this.country,
     this.onboardingCompleted = false,
   });
 
@@ -15,6 +16,7 @@ class UserPreferences extends Equatable {
   final String? dietType;
   final String? cookingLevel;
   final List<String> dislikedIngredients;
+  final String? country;
   final bool onboardingCompleted;
 
   factory UserPreferences.fromMap(Map<String, dynamic> map) {
@@ -24,6 +26,7 @@ class UserPreferences extends Equatable {
       dietType: map['diet_type'] as String?,
       cookingLevel: map['cooking_level'] as String?,
       dislikedIngredients: _stringList(map['disliked_ingredients']),
+      country: map['country'] as String?,
       onboardingCompleted: map['onboarding_completed'] as bool? ?? false,
     );
   }
@@ -35,6 +38,8 @@ class UserPreferences extends Equatable {
       if (dietType != null) 'diet_type': dietType,
       if (cookingLevel != null) 'cooking_level': cookingLevel,
       'disliked_ingredients': dislikedIngredients,
+      if (country != null && country!.trim().isNotEmpty)
+        'country': country!.trim(),
       'onboarding_completed': onboardingCompleted,
     };
   }
@@ -45,6 +50,7 @@ class UserPreferences extends Equatable {
     String? dietType,
     String? cookingLevel,
     List<String>? dislikedIngredients,
+    String? country,
     bool? onboardingCompleted,
   }) {
     return UserPreferences(
@@ -53,6 +59,7 @@ class UserPreferences extends Equatable {
       dietType: dietType ?? this.dietType,
       cookingLevel: cookingLevel ?? this.cookingLevel,
       dislikedIngredients: dislikedIngredients ?? this.dislikedIngredients,
+      country: country ?? this.country,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
     );
   }
@@ -71,6 +78,7 @@ class UserPreferences extends Equatable {
     dietType,
     cookingLevel,
     dislikedIngredients,
+    country,
     onboardingCompleted,
   ];
 }

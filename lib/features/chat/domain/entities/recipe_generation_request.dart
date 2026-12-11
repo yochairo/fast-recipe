@@ -25,7 +25,6 @@ enum MealTypeOption {
   breakfast('breakfast'),
   lunch('lunch'),
   dinner('dinner'),
-  snack('snack'),
   drinks('drinks');
 
   const MealTypeOption(this.key);

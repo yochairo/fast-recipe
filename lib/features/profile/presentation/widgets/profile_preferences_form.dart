@@ -27,36 +27,35 @@ class ProfilePreferencesForm extends ConsumerStatefulWidget {
 class _ProfilePreferencesFormState
     extends ConsumerState<ProfilePreferencesForm> {
   static const _cuisineOptions = [
-    'Italiana',
     'Mexicana',
+    'Italiana',
     'Asiática',
     'Mediterránea',
-    'Casera',
-    'Saludable',
+    'Española',
     'Rápida',
-    'Postres',
-    'Parrilla',
-    'Mariscos',
+    'Tradicional de mi región',
   ];
 
   static const _allergyOptions = [
     'Ninguna',
     'Gluten',
     'Lácteos',
-    'Frutos secos',
-    'Mariscos',
     'Huevo',
-    'Soja',
+    'Frutos secos',
     'Maní',
+    'Soja',
+    'Mariscos',
+    'Pescado',
+    'Crustáceos',
+    'Mostaza',
   ];
 
   static const _dietOptions = [
     'Sin restricciones',
     'Vegetariana',
     'Vegana',
+    'Pescetariana',
     'Keto',
-    'Baja en calorías',
-    'Alta en proteína',
   ];
 
   static const _cookingLevelOptions = [
@@ -134,15 +133,75 @@ class _ProfilePreferencesFormState
     'Zanahoria',
   ];
 
+  static const _countryCatalog = [
+    'Alemania',
+    'Argentina',
+    'Australia',
+    'Austria',
+    'Bélgica',
+    'Bolivia',
+    'Brasil',
+    'Canadá',
+    'Chile',
+    'China',
+    'Colombia',
+    'Corea del Sur',
+    'Costa Rica',
+    'Cuba',
+    'Dinamarca',
+    'Ecuador',
+    'Egipto',
+    'El Salvador',
+    'Emiratos Árabes Unidos',
+    'España',
+    'Estados Unidos',
+    'Filipinas',
+    'Francia',
+    'Grecia',
+    'Guatemala',
+    'Honduras',
+    'India',
+    'Indonesia',
+    'Irlanda',
+    'Israel',
+    'Italia',
+    'Japón',
+    'Marruecos',
+    'México',
+    'Nicaragua',
+    'Noruega',
+    'Nueva Zelanda',
+    'Países Bajos',
+    'Panamá',
+    'Paraguay',
+    'Perú',
+    'Polonia',
+    'Portugal',
+    'Puerto Rico',
+    'Reino Unido',
+    'República Dominicana',
+    'Rusia',
+    'Sudáfrica',
+    'Suecia',
+    'Suiza',
+    'Tailandia',
+    'Turquía',
+    'Uruguay',
+    'Venezuela',
+    'Vietnam',
+  ];
+
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nicknameController;
   late TextEditingController _autocompleteController;
+  TextEditingController? _countryController;
 
   late Set<String> _selectedCuisines;
   late Set<String> _selectedAllergies;
   late String _selectedDiet;
   late String _selectedCookingLevel;
   late List<String> _dislikedIngredients;
+  String? _selectedCountry;
   bool _isSaving = false;
 
   @override
@@ -160,6 +219,7 @@ class _ProfilePreferencesFormState
         : Set<String>.from(prefs.allergies);
     _selectedDiet = prefs.dietType ?? 'Sin restricciones';
     _selectedCookingLevel = prefs.cookingLevel ?? 'Intermedio';
+    _selectedCountry = prefs.country;
   }
 
   @override
@@ -243,6 +303,7 @@ class _ProfilePreferencesFormState
         dietType: _selectedDiet,
         cookingLevel: _selectedCookingLevel,
         dislikedIngredients: disliked,
+        country: _selectedCountry,
         onboardingCompleted: true,
       );
 
@@ -303,6 +364,95 @@ class _ProfilePreferencesFormState
                 return l10n.nicknameMinLengthError;
               }
               return null;
+            },
+          ),
+          const SizedBox(height: 24),
+          _SectionLabel(
+            title: l10n.countryTitle,
+            subtitle: l10n.countrySubtitle,
+          ),
+          const SizedBox(height: 10),
+          Autocomplete<String>(
+            initialValue: TextEditingValue(text: _selectedCountry ?? ''),
+            optionsBuilder: (textEditingValue) {
+              final query = _normalize(textEditingValue.text);
+              if (query.isEmpty) {
+                return _countryCatalog;
+              }
+              return _countryCatalog.where(
+                (country) => _normalize(country).contains(query),
+              );
+            },
+            onSelected: (selection) {
+              setState(() => _selectedCountry = selection);
+            },
+            fieldViewBuilder:
+                (context, textEditingController, focusNode, onFieldSubmitted) {
+                  _countryController = textEditingController;
+                  return TextField(
+                    controller: textEditingController,
+                    focusNode: focusNode,
+                    textInputAction: TextInputAction.search,
+                    onChanged: (value) {
+                      final trimmed = value.trim();
+                      if (trimmed.isEmpty && _selectedCountry != null) {
+                        setState(() => _selectedCountry = null);
+                      }
+                    },
+                    decoration: InputDecoration(
+                      labelText: l10n.searchCountryLabel,
+                      hintText: l10n.searchCountryHint,
+                      prefixIcon: const Icon(Icons.public_rounded),
+                      suffixIcon: (_countryController?.text.isNotEmpty ?? false)
+                          ? IconButton(
+                              onPressed: () {
+                                textEditingController.clear();
+                                setState(() => _selectedCountry = null);
+                              },
+                              icon: const Icon(Icons.close_rounded),
+                            )
+                          : null,
+                    ),
+                  );
+                },
+            optionsViewBuilder: (context, onSelected, options) {
+              return Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  elevation: 4,
+                  color: colors.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 200),
+                    child: ListView.separated(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      shrinkWrap: true,
+                      itemCount: options.length,
+                      separatorBuilder: (_, __) =>
+                          Divider(height: 1, color: colors.border),
+                      itemBuilder: (context, index) {
+                        final option = options.elementAt(index);
+                        return ListTile(
+                          dense: true,
+                          leading: Icon(
+                            Icons.location_on_outlined,
+                            size: 18,
+                            color: colors.primary,
+                          ),
+                          title: Text(
+                            option,
+                            style: TextStyle(
+                              color: colors.text,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          onTap: () => onSelected(option),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              );
             },
           ),
           const SizedBox(height: 24),

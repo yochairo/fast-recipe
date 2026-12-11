@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/ads/ad_banner_widget.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/cocinaya_logo.dart';
+import '../../../auth/presentation/state/auth_providers.dart';
+import '../../../balance/presentation/state/balance_providers.dart';
 
 class RecipeGeneratingView extends ConsumerWidget {
   const RecipeGeneratingView({super.key});
@@ -12,6 +15,12 @@ class RecipeGeneratingView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.appColors;
     final l10n = ref.watch(l10nProvider);
+    final balance = ref.watch(balanceNotifierProvider).valueOrNull;
+    final roleId =
+        balance?.roleId ??
+        ref.watch(authNotifierProvider).valueOrNull?.roleId ??
+        1;
+    final shouldShowAds = balance?.shouldShowAds ?? (roleId == 1);
 
     return Padding(
       padding: const EdgeInsets.all(20),
@@ -64,36 +73,7 @@ class RecipeGeneratingView extends ConsumerWidget {
             ),
           ),
           const Spacer(),
-          // TODO: Replace with ad banner/native ad widget.
-          Container(
-            width: double.infinity,
-            height: 110,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: colors.border),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.campaign_outlined,
-                  size: 20,
-                  color: colors.secondary,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  l10n.adSpaceLabel,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: colors.secondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          if (shouldShowAds) const AdBannerWidget(),
         ],
       ),
     );

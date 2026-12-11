@@ -68,7 +68,8 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
     return {
       'language_code': context.languageCode,
       'prep_time': context.prepTime.key,
-      'chef_style': context.chefStyle.key,
+      // Chef selector removed from UI; send empty string until backend drops field.
+      'chef_style': '',
       'meal_type': context.mealType.key,
       'servings': context.servings,
       'preferences': {

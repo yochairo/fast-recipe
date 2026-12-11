@@ -94,6 +94,10 @@ class AppLocalizations {
   String get nicknameLabel => _t('nickname_label');
   String get nicknameRequiredError => _t('nickname_required_error');
   String get nicknameMinLengthError => _t('nickname_min_length_error');
+  String get countryTitle => _t('country_title');
+  String get countrySubtitle => _t('country_subtitle');
+  String get searchCountryLabel => _t('search_country_label');
+  String get searchCountryHint => _t('search_country_hint');
   String get favoriteFoodTitle => _t('favorite_food_title');
   String get favoriteFoodSubtitle => _t('favorite_food_subtitle');
   String get allergiesTitle => _t('allergies_title');
@@ -163,6 +167,14 @@ class AppLocalizations {
   String get cancelButton => _t('cancel_button');
   String get noTurnsLeft => _t('no_turns_left');
   String get calendarTitle => _t('calendar_title');
+  String get filterAll => _t('filter_all');
+  String get filterFavorites => _t('filter_favorites');
+  String get noFavoriteRecipesTitle => _t('no_favorite_recipes_title');
+  String get noFavoriteRecipesHint => _t('no_favorite_recipes_hint');
+  String get noSearchResultsTitle => _t('no_search_results_title');
+  String get noSearchResultsHint => _t('no_search_results_hint');
+  String get calendarExpandMonth => _t('calendar_expand_month');
+  String get calendarCollapseWeek => _t('calendar_collapse_week');
   String get calendarNoRecipesForDay => _t('calendar_no_recipes_for_day');
   String get calendarNoRecipesHint => _t('calendar_no_recipes_hint');
   String get calendarRetry => _t('calendar_retry');
@@ -182,6 +194,24 @@ class AppLocalizations {
   String get editRatingButton => _t('edit_rating_button');
   String get unratedBadge => _t('unrated_badge');
   String get saveButtonShort => _t('save_button_short');
+  String dailyQuotaRemaining(int count) => (count == 1
+          ? _t('daily_quota_singular')
+          : _t('daily_quota_plural'))
+      .replaceAll('{count}', '$count');
+  String get dailyQuotaEmpty => _t('daily_quota_empty');
+  String get unlimitedPlanBadge => _t('unlimited_plan_badge');
+  String get watchAdForRecipe => _t('watch_ad_for_recipe');
+  String get noCreditsTitle => _t('no_credits_title');
+  String get noCreditsSubtitle => _t('no_credits_subtitle');
+  String get adPlaceholderTitle => _t('ad_placeholder_title');
+  String get adPlaceholderSubtitle => _t('ad_placeholder_subtitle');
+  String get adFallbackCompleteButton => _t('ad_fallback_complete_button');
+  String get adRewardGranted => _t('ad_reward_granted');
+  String get adRewardError => _t('ad_reward_error');
+  String get adLoading => _t('ad_loading');
+  String get adLoadFailed => _t('ad_load_failed');
+  String get adRetryButton => _t('ad_retry_button');
+  String get adNotCompleted => _t('ad_not_completed');
   String calendarRecipesCount(int count) => count == 1
       ? _t('calendar_recipe_singular').replaceAll('{count}', '$count')
       : _t('calendar_recipe_plural').replaceAll('{count}', '$count');
@@ -213,31 +243,31 @@ class AppLocalizations {
 
   static const Map<String, String> _optionEn = {
     // Cuisines
-    'Italiana': 'Italian',
     'Mexicana': 'Mexican',
+    'Italiana': 'Italian',
     'Asiática': 'Asian',
     'Mediterránea': 'Mediterranean',
-    'Casera': 'Homemade',
-    'Saludable': 'Healthy',
+    'Española': 'Spanish',
     'Rápida': 'Quick',
-    'Postres': 'Desserts',
-    'Parrilla': 'Grill / BBQ',
-    'Mariscos': 'Seafood',
+    'Tradicional de mi región': 'Traditional from my region',
     // Allergies
     'Ninguna': 'None',
     'Gluten': 'Gluten',
     'Lácteos': 'Dairy',
-    'Frutos secos': 'Tree nuts',
     'Huevo': 'Egg',
-    'Soja': 'Soy',
+    'Frutos secos': 'Tree nuts',
     'Maní': 'Peanut',
+    'Soja': 'Soy',
+    'Mariscos': 'Seafood',
+    'Pescado': 'Fish',
+    'Crustáceos': 'Shellfish',
+    'Mostaza': 'Mustard',
     // Diets
     'Sin restricciones': 'No restrictions',
     'Vegetariana': 'Vegetarian',
     'Vegana': 'Vegan',
+    'Pescetariana': 'Pescatarian',
     'Keto': 'Keto',
-    'Baja en calorías': 'Low calorie',
-    'Alta en proteína': 'High protein',
     // Cooking levels
     'Principiante': 'Beginner',
     'Intermedio': 'Intermediate',
@@ -316,12 +346,12 @@ class AppLocalizations {
   static const Map<String, Map<String, String>> _translations = {
     'es': {
       'nav_home': 'Inicio',
-      'nav_calendar': 'Calendario',
+      'nav_calendar': 'Mis recetas',
       'nav_chat': 'Generar',
       'nav_profile': 'Mi perfil',
       'greeting': 'Hola, {name} 👋',
       'home_subtitle': '¿Qué cocinaremos hoy con lo que tienes?',
-      'search_recipes_hint': 'Buscar recetas o ingredientes...',
+      'search_recipes_hint': 'Buscar mis recetas',
       'ai_suggestion_title': 'Sugerencia IA del día',
       'ai_suggestion_desc':
           'Aquí se presentarán recetas recomendadas basadas en tus ingredientes disponibles.',
@@ -331,7 +361,7 @@ class AppLocalizations {
       'home_hero_cta': 'Crear receta con IA',
       'home_quick_ideas': 'Ideas rápidas para hoy',
       'home_recent_recipes': 'Tus recetas recientes',
-      'home_see_calendar': 'Ver calendario',
+      'home_see_calendar': 'Ver todas',
       'home_empty_recipes_title': 'Aún no tienes recetas guardadas',
       'home_empty_recipes_subtitle':
           'Genera tu primera receta y guárdala para tenerla siempre a mano.',
@@ -342,12 +372,12 @@ class AppLocalizations {
       'my_profile': 'Mi perfil',
       'more_options': 'Más opciones',
       'edit_profile': 'Editar perfil',
-      'location_undefined': 'Ubicación no definida',
+      'location_undefined': 'País y región',
       'discovering_recipes': 'Descubriendo recetas cerca de ti',
       'my_preferences': 'Mis preferencias',
       'favorite_food': 'Comida favorita',
-      'allergies': 'Alergias',
-      'diet': 'Alimentación',
+      'allergies': 'Alergias o intolerancias',
+      'diet': 'Tipo de dieta',
       'cooking_level': 'Nivel de cocina',
       'avoid': 'Evitar',
       'none': 'Ninguna',
@@ -386,12 +416,17 @@ class AppLocalizations {
       'nickname_label': 'Tu apodo',
       'nickname_required_error': 'Por favor ingresa un apodo',
       'nickname_min_length_error': 'El apodo debe tener al menos 2 caracteres',
-      'favorite_food_title': '¿Qué tipo de comida te gusta?',
+      'country_title': 'País',
+      'country_subtitle':
+          'Para mostrar tu ubicación y adaptar recetas regionales.',
+      'search_country_label': 'Buscar país',
+      'search_country_hint': 'Ej. México, Colombia, España...',
+      'favorite_food_title': 'Comida favorita',
       'favorite_food_subtitle': 'Elige una o varias opciones.',
-      'allergies_title': '¿Tienes alergias o intolerancias?',
+      'allergies_title': 'Alergias o intolerancias',
       'allergies_subtitle':
           'Evitaremos sugerirte recetas con estos ingredientes.',
-      'diet_title': 'Tipo de alimentación',
+      'diet_title': 'Tipo de dieta',
       'diet_subtitle': 'Selecciona la que mejor se adapte a ti.',
       'cooking_level_title': 'Nivel en la cocina',
       'cooking_level_subtitle': 'Adaptaremos la dificultad de las recetas.',
@@ -420,7 +455,7 @@ class AppLocalizations {
       'chef_gourmet': 'Gourmet',
       'chef_budget': 'Económico',
       'chef_vegetarian': 'Vegetariano',
-      'meal_type_label': 'Tipo de comida:',
+      'meal_type_label': 'Momento de comida:',
       'meal_breakfast': 'Desayuno',
       'meal_lunch': 'Almuerzo',
       'meal_dinner': 'Cena',
@@ -467,7 +502,16 @@ class AppLocalizations {
       'send_improvement_button': 'Aplicar mejora',
       'cancel_button': 'Cancelar',
       'no_turns_left': 'Has alcanzado el límite de mejoras para esta receta.',
-      'calendar_title': 'Calendario de Recetas',
+      'calendar_title': 'Mis recetas',
+      'filter_all': 'Ver todas',
+      'filter_favorites': 'Favoritas',
+      'no_favorite_recipes_title': 'Aún no tienes recetas favoritas',
+      'no_favorite_recipes_hint':
+          'Guarda o califica tus recetas para verlas aquí.',
+      'no_search_results_title': 'Sin resultados',
+      'no_search_results_hint': 'Prueba con otro nombre o ingrediente.',
+      'calendar_expand_month': 'Ver mes',
+      'calendar_collapse_week': 'Ver semana',
       'calendar_no_recipes_for_day': 'No hay recetas guardadas en este día',
       'calendar_no_recipes_hint': 'Genera y guarda una receta para verla aquí.',
       'calendar_retry': 'Reintentar',
@@ -490,15 +534,34 @@ class AppLocalizations {
       'edit_rating_button': 'Editar calificación',
       'unrated_badge': 'Sin calificar',
       'save_button_short': 'Guardar',
+      'daily_quota_singular': 'Te queda {count} receta hoy',
+      'daily_quota_plural': 'Te quedan {count} recetas hoy',
+      'daily_quota_empty': 'Sin recetas gratis hoy',
+      'unlimited_plan_badge': 'Plan Ilimitado',
+      'watch_ad_for_recipe': 'Ver anuncio (+1 receta)',
+      'no_credits_title': 'Límite diario alcanzado',
+      'no_credits_subtitle':
+          'Ya usaste tus 3 recetas gratis de hoy. Mira un anuncio para desbloquear 1 receta extra.',
+      'ad_placeholder_title': 'Espacio para anuncio (Rewarded)',
+      'ad_placeholder_subtitle':
+          'Aquí se cargará el anuncio de AdMob en producción. Si falla o estás probando, usa el botón de respaldo.',
+      'ad_fallback_complete_button': 'Simular anuncio visto (+1 receta)',
+      'ad_reward_granted': '¡Ganaste +1 receta extra!',
+      'ad_reward_error': 'No se pudo acreditar la receta. Intenta de nuevo.',
+      'ad_loading': 'Cargando anuncio...',
+      'ad_load_failed': 'No se pudo cargar el anuncio. Intenta de nuevo.',
+      'ad_retry_button': 'Reintentar anuncio',
+      'ad_not_completed':
+          'Debes ver el anuncio completo para obtener +1 receta.',
     },
     'en': {
       'nav_home': 'Home',
-      'nav_calendar': 'Calendar',
+      'nav_calendar': 'My recipes',
       'nav_chat': 'Generate',
       'nav_profile': 'My Profile',
       'greeting': 'Hello, {name} 👋',
       'home_subtitle': 'What shall we cook today with what you have?',
-      'search_recipes_hint': 'Search recipes or ingredients...',
+      'search_recipes_hint': 'Search my recipes',
       'ai_suggestion_title': 'AI Suggestion of the Day',
       'ai_suggestion_desc':
           'Recommended recipes based on your available ingredients will appear here.',
@@ -508,7 +571,7 @@ class AppLocalizations {
       'home_hero_cta': 'Create AI recipe',
       'home_quick_ideas': 'Quick ideas for today',
       'home_recent_recipes': 'Your recent recipes',
-      'home_see_calendar': 'See calendar',
+      'home_see_calendar': 'See all',
       'home_empty_recipes_title': 'No saved recipes yet',
       'home_empty_recipes_subtitle':
           'Generate your first recipe and save it to keep it handy.',
@@ -519,12 +582,12 @@ class AppLocalizations {
       'my_profile': 'My Profile',
       'more_options': 'More options',
       'edit_profile': 'Edit profile',
-      'location_undefined': 'Location not set',
+      'location_undefined': 'Country and region',
       'discovering_recipes': 'Discovering recipes near you',
       'my_preferences': 'My Preferences',
       'favorite_food': 'Favorite food',
-      'allergies': 'Allergies',
-      'diet': 'Diet',
+      'allergies': 'Allergies or intolerances',
+      'diet': 'Diet type',
       'cooking_level': 'Cooking level',
       'avoid': 'Avoid',
       'none': 'None',
@@ -563,9 +626,14 @@ class AppLocalizations {
       'nickname_label': 'Your nickname',
       'nickname_required_error': 'Please enter a nickname',
       'nickname_min_length_error': 'Nickname must be at least 2 characters',
-      'favorite_food_title': 'What kind of food do you like?',
+      'country_title': 'Country',
+      'country_subtitle':
+          'To show your location and tailor regional recipes.',
+      'search_country_label': 'Search country',
+      'search_country_hint': 'E.g. Mexico, Colombia, Spain...',
+      'favorite_food_title': 'Favorite food',
       'favorite_food_subtitle': 'Choose one or more options.',
-      'allergies_title': 'Do you have any allergies or intolerances?',
+      'allergies_title': 'Allergies or intolerances',
       'allergies_subtitle':
           'We will avoid suggesting recipes with these ingredients.',
       'diet_title': 'Diet type',
@@ -596,7 +664,7 @@ class AppLocalizations {
       'chef_gourmet': 'Gourmet',
       'chef_budget': 'Budget-friendly',
       'chef_vegetarian': 'Vegetarian',
-      'meal_type_label': 'Meal type:',
+      'meal_type_label': 'Meal time:',
       'meal_breakfast': 'Breakfast',
       'meal_lunch': 'Lunch',
       'meal_dinner': 'Dinner',
@@ -644,7 +712,16 @@ class AppLocalizations {
       'cancel_button': 'Cancel',
       'no_turns_left':
           'You have reached the improvement limit for this recipe.',
-      'calendar_title': 'Recipe Calendar',
+      'calendar_title': 'My recipes',
+      'filter_all': 'See all',
+      'filter_favorites': 'Favorites',
+      'no_favorite_recipes_title': 'No favorite recipes yet',
+      'no_favorite_recipes_hint':
+          'Save or rate your recipes to see them here.',
+      'no_search_results_title': 'No results',
+      'no_search_results_hint': 'Try another name or ingredient.',
+      'calendar_expand_month': 'Month view',
+      'calendar_collapse_week': 'Week view',
       'calendar_no_recipes_for_day': 'No saved recipes for this day',
       'calendar_no_recipes_hint': 'Generate and save a recipe to see it here.',
       'calendar_retry': 'Retry',
@@ -667,6 +744,24 @@ class AppLocalizations {
       'edit_rating_button': 'Edit rating',
       'unrated_badge': 'Not rated',
       'save_button_short': 'Save',
+      'daily_quota_singular': '{count} recipe left today',
+      'daily_quota_plural': '{count} recipes left today',
+      'daily_quota_empty': 'No free recipes left today',
+      'unlimited_plan_badge': 'Unlimited Plan',
+      'watch_ad_for_recipe': 'Watch ad (+1 recipe)',
+      'no_credits_title': 'Daily limit reached',
+      'no_credits_subtitle':
+          'You have used your 3 free recipes for today. Watch an ad to unlock 1 extra recipe.',
+      'ad_placeholder_title': 'Ad space (Rewarded)',
+      'ad_placeholder_subtitle':
+          'The production AdMob ad will load here. If it fails or during testing, use the fallback button.',
+      'ad_fallback_complete_button': 'Simulate ad watched (+1 recipe)',
+      'ad_reward_granted': 'You earned +1 extra recipe!',
+      'ad_reward_error': 'Could not grant the recipe credit. Please try again.',
+      'ad_loading': 'Loading ad...',
+      'ad_load_failed': 'Could not load the ad. Please try again.',
+      'ad_retry_button': 'Retry ad',
+      'ad_not_completed': 'Watch the full ad to earn +1 recipe.',
     },
   };
 }

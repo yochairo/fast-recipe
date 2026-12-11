@@ -7,9 +7,12 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/cocinaya_logo.dart';
+import '../../../balance/domain/entities/user_balance.dart';
+import '../../../balance/presentation/state/balance_providers.dart';
 import '../../domain/entities/recipe_generation_result.dart';
 import '../../domain/failures/chat_failure.dart';
 import '../state/chat_providers.dart';
+import '../widgets/ad_reward_sheet.dart';
 import '../widgets/recipe_generating_view.dart';
 import '../widgets/recipe_generator_options.dart';
 import '../widgets/recipe_input_bar.dart';
@@ -184,6 +187,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       return;
     }
 
+    final balance = ref.read(balanceNotifierProvider).valueOrNull;
+    if (balance != null && !balance.canGenerateRecipe) {
+      if (!mounted) return;
+      final earned = await AdRewardSheet.show(context);
+      if (!mounted || !earned) return;
+      _showSnackBar(l10n.adRewardGranted);
+    }
+
     await ref
         .read(recipeGeneratorNotifierProvider.notifier)
         .generate(prompt: prompt);
@@ -225,6 +236,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         'RATE_LIMIT' => l10n.rateLimitError,
         'SERVER_ERROR' => l10n.serverError,
         'NO_AUTH_SESSION' => l10n.unauthorizedError,
+        'NO_CREDITS_LEFT' => l10n.dailyQuotaEmpty,
         _ => error.message,
       };
     }
@@ -299,12 +311,27 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     RecipeGeneratorFormState form,
     bool isLoading,
   ) {
+    final balanceAsync = ref.watch(balanceNotifierProvider);
+    final balance = balanceAsync.valueOrNull;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _HeaderBanner(subtitle: l10n.recipeGeneratorSubtitle),
+          if (balance != null) ...[
+            const SizedBox(height: 12),
+            _QuotaStatusBar(
+              balance: balance,
+              l10n: l10n,
+              onWatchAd: () async {
+                final earned = await AdRewardSheet.show(context);
+                if (!mounted || !earned) return;
+                _showSnackBar(l10n.adRewardGranted);
+              },
+            ),
+          ],
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(18),
@@ -403,6 +430,92 @@ class _HeaderBanner extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _QuotaStatusBar extends StatelessWidget {
+  const _QuotaStatusBar({
+    required this.balance,
+    required this.l10n,
+    required this.onWatchAd,
+  });
+
+  final UserBalance balance;
+  final AppLocalizations l10n;
+  final VoidCallback onWatchAd;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isUnlimited = balance.isUnlimited;
+    final hasCredits = balance.canGenerateRecipe;
+
+    final statusColor = isUnlimited
+        ? colors.accent
+        : hasCredits
+        ? colors.brandOrange
+        : colors.error;
+
+    final label = isUnlimited
+        ? l10n.unlimitedPlanBadge
+        : balance.remainingCredits > 0
+        ? l10n.dailyQuotaRemaining(balance.remainingCredits)
+        : l10n.dailyQuotaEmpty;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.border),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            isUnlimited
+                ? Icons.all_inclusive_rounded
+                : hasCredits
+                ? Icons.bolt_rounded
+                : Icons.lock_clock_rounded,
+            size: 18,
+            color: statusColor,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: colors.text,
+              ),
+            ),
+          ),
+          if (!isUnlimited && !hasCredits)
+            TextButton.icon(
+              onPressed: onWatchAd,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              icon: Icon(
+                Icons.play_circle_outline_rounded,
+                size: 16,
+                color: colors.accent,
+              ),
+              label: Text(
+                l10n.watchAdForRecipe,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: colors.accent,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

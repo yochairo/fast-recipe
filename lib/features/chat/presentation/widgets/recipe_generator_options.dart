@@ -52,44 +52,6 @@ class RecipeGeneratorOptions extends ConsumerWidget {
         ),
         const SizedBox(height: 14),
         _OptionRow(
-          label: l10n.chefLabel,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(
-              color: colors.background,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: colors.border),
-            ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<ChefStyleOption>(
-                value: form.chefStyle,
-                isExpanded: true,
-                icon: Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  color: colors.secondary,
-                ),
-                dropdownColor: colors.surface,
-                borderRadius: BorderRadius.circular(16),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: colors.text,
-                ),
-                items: ChefStyleOption.values.map((option) {
-                  return DropdownMenuItem<ChefStyleOption>(
-                    value: option,
-                    child: Text(_chefStyleLabel(l10n, option)),
-                  );
-                }).toList(),
-                onChanged: (value) {
-                  if (value != null) notifier.setChefStyle(value);
-                },
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 14),
-        _OptionRow(
           label: l10n.servingsLabel,
           child: Row(
             children: [
@@ -157,19 +119,7 @@ class RecipeGeneratorOptions extends ConsumerWidget {
       MealTypeOption.breakfast => l10n.mealBreakfast,
       MealTypeOption.lunch => l10n.mealLunch,
       MealTypeOption.dinner => l10n.mealDinner,
-      MealTypeOption.snack => l10n.mealSnack,
       MealTypeOption.drinks => l10n.mealDrinks,
-    };
-  }
-
-  String _chefStyleLabel(AppLocalizations l10n, ChefStyleOption option) {
-    return switch (option) {
-      ChefStyleOption.classic => l10n.chefClassic,
-      ChefStyleOption.healthy => l10n.chefHealthy,
-      ChefStyleOption.quick => l10n.chefQuick,
-      ChefStyleOption.gourmet => l10n.chefGourmet,
-      ChefStyleOption.budget => l10n.chefBudget,
-      ChefStyleOption.vegetarian => l10n.chefVegetarian,
     };
   }
 }

@@ -6,11 +6,6 @@ import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../auth/domain/entities/user_profile.dart';
 import '../../../auth/presentation/state/auth_providers.dart';
-import '../../../calendar/domain/entities/saved_recipe.dart';
-import '../../../calendar/presentation/pages/saved_recipe_detail_page.dart';
-import '../../../recipes/domain/entities/recipe_rating.dart';
-import '../../../recipes/presentation/providers/recipe_ratings_providers.dart';
-import '../../../recipes/presentation/widgets/rate_recipe_sheet.dart';
 import 'edit_profile_page.dart';
 import 'settings_page.dart';
 
@@ -45,115 +40,23 @@ class ProfilePage extends ConsumerWidget {
           child: Text('Error: $error', style: TextStyle(color: colors.error)),
         ),
         data: (user) {
-          final savedRatingsAsync = ref.watch(savedRecipeRatingsProvider);
-          final savedRatings =
-              savedRatingsAsync.valueOrNull ?? const <RecipeRating>[];
-
-          return RefreshIndicator(
-            onRefresh: () =>
-                ref.read(savedRecipeRatingsProvider.notifier).refresh(),
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20.0,
-                vertical: 12.0,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _ProfileHeader(user: user, l10n: l10n),
-                  const SizedBox(height: 24),
-                  _PreferencesSummaryCard(user: user, l10n: l10n),
-                  const SizedBox(height: 28),
-                  Text(
-                    l10n.savedRecipesTitle,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: colors.text,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (savedRatingsAsync.isLoading && savedRatings.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 24),
-                      child: Center(child: CircularProgressIndicator()),
-                    )
-                  else if (savedRatingsAsync.hasError && savedRatings.isEmpty)
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                l10n.calendarLoadError,
-                                style: TextStyle(color: colors.secondary),
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: () => ref
-                                  .read(savedRecipeRatingsProvider.notifier)
-                                  .refresh(),
-                              child: Text(l10n.calendarRetry),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                  else if (savedRatings.isEmpty)
-                    _EmptyFavoritesCard(l10n: l10n)
-                  else
-                    ...savedRatings.map(
-                      (entry) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: _SavedRecipeRatingCard(
-                          entry: entry,
-                          l10n: l10n,
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => SavedRecipeDetailPage(
-                                recipe: _toSavedRecipe(entry),
-                              ),
-                            ),
-                          ),
-                          onRateTap: () =>
-                              showRateRecipeSheet(context, ratingEntry: entry),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+          return SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20.0,
+              vertical: 12.0,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _ProfileHeader(user: user, l10n: l10n),
+                const SizedBox(height: 24),
+                _PreferencesSummaryCard(user: user, l10n: l10n),
+              ],
             ),
           );
         },
       ),
-    );
-  }
-
-  SavedRecipe _toSavedRecipe(RecipeRating entry) {
-    return SavedRecipe(
-      id: entry.recipeId,
-      userId: entry.userId,
-      title: entry.recipeTitle,
-      description: entry.recipeDescription,
-      difficulty: entry.difficulty,
-      prepTimeMinutes: entry.prepTimeMinutes,
-      cookTimeMinutes: entry.cookTimeMinutes,
-      servings: entry.servings,
-      ingredients: entry.ingredients
-          .map(
-            (i) => SavedRecipeIngredient(
-              name: i.name,
-              amount: i.amount,
-              notes: i.notes,
-            ),
-          )
-          .toList(),
-      instructions: entry.instructions,
-      tips: entry.tips,
-      recipeLanguage: entry.recipeLanguage,
-      createdAt: entry.recipeCreatedAt,
     );
   }
 
@@ -297,7 +200,10 @@ class _ProfileHeader extends StatelessWidget {
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
-                          l10n.locationUndefined,
+                          (user?.parsedPreferences.country?.trim().isNotEmpty ??
+                                  false)
+                              ? user!.parsedPreferences.country!.trim()
+                              : l10n.locationUndefined,
                           style: TextStyle(
                             fontSize: 13,
                             color: colors.text,
@@ -308,11 +214,6 @@ class _ProfileHeader extends StatelessWidget {
                         ),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    l10n.discoveringRecipes,
-                    style: TextStyle(fontSize: 12, color: colors.secondary),
                   ),
                 ],
               ),
@@ -469,207 +370,6 @@ class _PreferenceRow extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _SavedRecipeRatingCard extends StatelessWidget {
-  const _SavedRecipeRatingCard({
-    required this.entry,
-    required this.l10n,
-    required this.onTap,
-    required this.onRateTap,
-  });
-
-  final RecipeRating entry;
-  final AppLocalizations l10n;
-  final VoidCallback onTap;
-  final VoidCallback onRateTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final totalMin = entry.prepTimeMinutes + entry.cookTimeMinutes;
-    final rating = entry.rating;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: colors.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: colors.accent.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.restaurant_menu_rounded,
-                    color: colors.accent,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        entry.recipeTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: colors.text,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '$totalMin min · ${entry.servings} pax',
-                        style: TextStyle(fontSize: 12, color: colors.secondary),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(Icons.chevron_right_rounded, color: colors.secondary),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                if (rating != null) ...[
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: List.generate(5, (index) {
-                      final filled = index + 1 <= rating;
-                      return Icon(
-                        filled ? Icons.star_rounded : Icons.star_border_rounded,
-                        size: 18,
-                        color: filled ? colors.brandOrange : colors.secondary,
-                      );
-                    }),
-                  ),
-                ] else ...[
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.secondary.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      l10n.unratedBadge,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                        color: colors.secondary,
-                      ),
-                    ),
-                  ),
-                ],
-                const Spacer(),
-                OutlinedButton.icon(
-                  onPressed: onRateTap,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: colors.accent,
-                    side: BorderSide(color: colors.accent, width: 1.1),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  icon: Icon(
-                    rating != null
-                        ? Icons.edit_outlined
-                        : Icons.star_outline_rounded,
-                    size: 16,
-                  ),
-                  label: Text(
-                    rating != null ? l10n.editRatingButton : l10n.rateButton,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (entry.comment != null && entry.comment!.trim().isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(
-                entry.comment!,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: colors.secondary,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyFavoritesCard extends StatelessWidget {
-  const _EmptyFavoritesCard({required this.l10n});
-
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Center(
-          child: Column(
-            children: [
-              Icon(
-                Icons.bookmark_border_rounded,
-                size: 38,
-                color: colors.secondary,
-              ),
-              const SizedBox(height: 10),
-              Text(
-                l10n.noFollowedRecipesTitle,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: colors.text,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                l10n.noFollowedRecipesSubtitle,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: colors.secondary),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

@@ -5,12 +5,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../auth/presentation/state/auth_providers.dart';
+import '../../../balance/presentation/state/balance_providers.dart';
 import '../../../calendar/presentation/state/calendar_providers.dart';
 import '../../../recipes/presentation/providers/recipe_ratings_providers.dart';
 import '../../data/datasources/chat_remote_data_source.dart';
 import '../../data/repositories/chat_repository_impl.dart';
 import '../../domain/entities/recipe_generation_request.dart';
 import '../../domain/entities/recipe_generation_result.dart';
+import '../../domain/failures/chat_failure.dart';
 import '../../domain/repositories/chat_repository.dart';
 import '../../domain/usecases/generate_recipe_use_case.dart';
 import '../../domain/usecases/save_recipe_use_case.dart';
@@ -147,7 +149,12 @@ class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
   String? _lastSavedRecipeId;
 
   @override
-  Future<RecipeGenerationResult?> build() async => null;
+  Future<RecipeGenerationResult?> build() async {
+    ref.watch(authNotifierProvider.select((auth) => auth.valueOrNull?.id));
+    _sessionId = '';
+    _lastSavedRecipeId = null;
+    return null;
+  }
 
   /// Current session id (exposed for the UI to know if we are in a session).
   String get sessionId => _sessionId;
@@ -189,13 +196,20 @@ class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
 
   Future<void> generate({required String prompt}) async {
     final form = ref.read(recipeGeneratorFormProvider);
-    final initialContext =
-        _sessionId.isEmpty ? _buildInitialContext(form) : null;
+    // A new generation from the form always starts a fresh session so an
+    // expired or completed session_id is never reused.
+    _sessionId = '';
+    final initialContext = _buildInitialContext(form);
     _lastSavedRecipeId = null;
     ref.read(recipeSaveNotifierProvider.notifier).reset();
 
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
+      final balance = await ref.read(balanceNotifierProvider.future);
+      if (balance != null && !balance.canGenerateRecipe) {
+        throw const ChatFailure('NO_CREDITS_LEFT');
+      }
+
       RecipeGenerationResult result;
 
       if (form.imagePaths.isNotEmpty) {
@@ -222,6 +236,11 @@ class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
       // Persist the session id for subsequent turns.
       _sessionId = result.sessionId;
       await _autoSaveIfValid(result);
+
+      if (result.recipe != null && result.exceptions.trim().isEmpty) {
+        await ref.read(balanceNotifierProvider.notifier).consumeCredit();
+      }
+
       return result;
     });
   }
