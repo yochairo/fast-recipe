@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app/app.dart';
 import 'core/ads/ad_config.dart';
 import 'core/theme/theme.dart';
+import 'features/auth/presentation/state/auth_providers.dart';
 import 'features/chat/presentation/state/chat_providers.dart';
 
 Future<void> main() async {
@@ -49,6 +50,9 @@ Future<void> main() async {
     iosRewardedUnitId: String.fromEnvironment('ADMOB_REWARDED_UNIT_ID_IOS'),
   );
 
+  const googleWebClientId = String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
+  const googleIosClientId = String.fromEnvironment('GOOGLE_IOS_CLIENT_ID');
+
   if (AdConfig.isSupportedPlatform) {
     unawaited(
       MobileAds.instance.initialize().catchError((Object error) {
@@ -69,6 +73,8 @@ Future<void> main() async {
         sharedPreferencesProvider.overrideWithValue(sharedPreferences),
         apiBaseUrlProvider.overrideWithValue(apiBaseUrl.trim()),
         adConfigProvider.overrideWithValue(adConfig),
+        googleWebClientIdProvider.overrideWithValue(googleWebClientId.trim()),
+        googleIosClientIdProvider.overrideWithValue(googleIosClientId.trim()),
       ],
       child: const FastRecipeApp(),
     ),

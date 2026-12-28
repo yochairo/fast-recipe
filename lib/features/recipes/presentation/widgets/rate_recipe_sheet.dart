@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../domain/entities/recipe_rating.dart';
 import '../providers/recipe_ratings_providers.dart';
 
@@ -30,14 +31,10 @@ Future<void> saveRecipeAndPromptRating(
           .read(savedRecipeRatingsProvider.notifier)
           .saveRecipe(recipeId);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.recipeSavedSuccess)));
+      AppToast.success(context, l10n.recipeSavedSuccess);
     } catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(error.toString())));
+      AppToast.error(context, error.toString());
       return;
     }
   }
@@ -94,9 +91,7 @@ class _RateRecipeSheetState extends ConsumerState<_RateRecipeSheet> {
   Future<void> _submit() async {
     final l10n = ref.read(l10nProvider);
     if (_selectedRating < 1 || _selectedRating > 5) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.rateRecipeSelectStars)));
+      AppToast.warning(context, l10n.rateRecipeSelectStars);
       return;
     }
 
@@ -111,15 +106,11 @@ class _RateRecipeSheetState extends ConsumerState<_RateRecipeSheet> {
           );
       if (!mounted) return;
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.rateRecipeSuccess)));
+      AppToast.success(context, l10n.rateRecipeSuccess);
     } catch (error) {
       if (!mounted) return;
       setState(() => _isSubmitting = false);
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(error.toString())));
+      AppToast.error(context, error.toString());
     }
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../state/auth_providers.dart';
 import '../widgets/chef_hat_logo.dart';
 import '../widgets/google_icon.dart';
@@ -21,12 +22,7 @@ class WelcomePage extends ConsumerWidget {
     ref.listen(authNotifierProvider, (previous, next) {
       next.whenOrNull(
         error: (error, _) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(error.toString()),
-              backgroundColor: colors.error,
-            ),
-          );
+          AppToast.error(context, error.toString());
         },
       );
     });

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/cocinaya_logo.dart';
 import '../state/auth_providers.dart';
 import 'sign_up_page.dart';
@@ -47,12 +48,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     ref.listen(authNotifierProvider, (previous, next) {
       next.whenOrNull(
         error: (error, _) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(error.toString()),
-              backgroundColor: colors.error,
-            ),
-          );
+          AppToast.error(context, error.toString());
         },
         data: (user) {
           if (user != null) {

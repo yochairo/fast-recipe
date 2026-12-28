@@ -1,9 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
+import '../state/chat_providers.dart';
 
 class RecipeInputBar extends StatelessWidget {
   const RecipeInputBar({
@@ -94,11 +96,14 @@ class RecipeInputBar extends StatelessWidget {
                   controller: controller,
                   minLines: 1,
                   maxLines: 4,
+                  maxLength: RecipeInputLimits.maxPromptLength,
+                  maxLengthEnforcement: MaxLengthEnforcement.enforced,
                   textInputAction: TextInputAction.newline,
                   style: TextStyle(fontSize: 14, color: colors.text),
                   decoration: InputDecoration(
                     hintText: l10n.ingredientsHint,
                     hintStyle: TextStyle(fontSize: 14, color: colors.secondary),
+                    counterText: '',
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
@@ -127,6 +132,36 @@ class RecipeInputBar extends StatelessWidget {
               ),
             ],
           ),
+        ),
+        const SizedBox(height: 6),
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: controller,
+          builder: (context, value, _) {
+            const max = RecipeInputLimits.maxPromptLength;
+            final count = value.text.length;
+            final counterColor = count >= max
+                ? colors.error
+                : (count >= (max * 0.9).round()
+                      ? colors.brandOrange
+                      : colors.secondary);
+
+            return Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Text(
+                  '$count/$max',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: count >= (max * 0.9).round()
+                        ? FontWeight.w600
+                        : FontWeight.w400,
+                    color: counterColor,
+                  ),
+                ),
+              ),
+            );
+          },
         ),
       ],
     );

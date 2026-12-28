@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -683,11 +684,14 @@ class _ImprovePromptCard extends StatelessWidget {
             controller: controller,
             minLines: 2,
             maxLines: 4,
+            maxLength: RecipeInputLimits.maxImprovePromptLength,
+            maxLengthEnforcement: MaxLengthEnforcement.enforced,
             autofocus: true,
             style: TextStyle(fontSize: 14, color: colors.text),
             decoration: InputDecoration(
               hintText: l10n.improvePromptHint,
               hintStyle: TextStyle(fontSize: 13, color: colors.secondary),
+              counterStyle: TextStyle(fontSize: 11, color: colors.secondary),
               filled: true,
               fillColor: colors.background,
               border: OutlineInputBorder(

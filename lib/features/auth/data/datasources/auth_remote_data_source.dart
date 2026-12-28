@@ -1,3 +1,7 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/user_profile_model.dart';
@@ -20,10 +24,28 @@ abstract class AuthRemoteDataSource {
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
-  const AuthRemoteDataSourceImpl({required SupabaseClient supabaseClient})
-    : _client = supabaseClient;
+  AuthRemoteDataSourceImpl({
+    required SupabaseClient supabaseClient,
+    String googleWebClientId = '',
+    String googleIosClientId = '',
+  }) : _client = supabaseClient,
+       _googleWebClientId = googleWebClientId,
+       _googleIosClientId = googleIosClientId;
 
   final SupabaseClient _client;
+  final String _googleWebClientId;
+  final String _googleIosClientId;
+
+  GoogleSignIn _createGoogleSignIn() {
+    final iosClientId =
+        !kIsWeb && Platform.isIOS && _googleIosClientId.isNotEmpty
+        ? _googleIosClientId
+        : null;
+    return GoogleSignIn(
+      clientId: iosClientId,
+      serverClientId: _googleWebClientId.isNotEmpty ? _googleWebClientId : null,
+    );
+  }
 
   @override
   Stream<AuthState> watchAuthState() {
@@ -84,14 +106,41 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<void> signInWithGoogle() async {
-    await _client.auth.signInWithOAuth(
-      OAuthProvider.google,
-      redirectTo: 'io.supabase.fastrecipe://login-callback/',
+    if (_googleWebClientId.isEmpty) {
+      throw const AuthException(
+        'Falta configurar GOOGLE_WEB_CLIENT_ID en las variables de entorno.',
+      );
+    }
+
+    final googleSignIn = _createGoogleSignIn();
+    final googleUser = await googleSignIn.signIn();
+    if (googleUser == null) {
+      return;
+    }
+
+    final googleAuth = await googleUser.authentication;
+    final idToken = googleAuth.idToken;
+    if (idToken == null) {
+      throw const AuthException('No se pudo obtener el ID Token de Google.');
+    }
+
+    await _client.auth.signInWithIdToken(
+      provider: OAuthProvider.google,
+      idToken: idToken,
+      accessToken: googleAuth.accessToken,
     );
   }
 
   @override
   Future<void> signOut() async {
+    try {
+      final googleSignIn = _createGoogleSignIn();
+      if (await googleSignIn.isSignedIn()) {
+        await googleSignIn.signOut();
+      }
+    } catch (_) {
+      // No bloquear el cierre de sesión en Supabase si GoogleSignIn falla.
+    }
     await _client.auth.signOut();
   }
 }

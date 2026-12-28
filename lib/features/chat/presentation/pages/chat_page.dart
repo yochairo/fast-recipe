@@ -6,6 +6,7 @@ import 'package:speech_to_text/speech_to_text.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/cocinaya_logo.dart';
 import '../../../balance/domain/entities/user_balance.dart';
 import '../../../balance/presentation/state/balance_providers.dart';
@@ -68,7 +69,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     }
 
     if (!_speechAvailable) {
-      if (mounted) _showSnackBar(l10n.speechNotAvailable);
+      if (mounted) {
+        AppToast.warning(context, l10n.speechNotAvailable);
+      }
       return;
     }
 
@@ -84,11 +87,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       ),
       onResult: (result) {
         final spoken = result.recognizedWords.trim();
-        final combined = _textBeforeSpeech.isEmpty
+        final rawCombined = _textBeforeSpeech.isEmpty
             ? spoken
             : (spoken.isEmpty
                   ? _textBeforeSpeech
                   : '$_textBeforeSpeech $spoken');
+        final combined = rawCombined.length > RecipeInputLimits.maxPromptLength
+            ? rawCombined.substring(0, RecipeInputLimits.maxPromptLength)
+            : rawCombined;
         _promptController.value = TextEditingValue(
           text: combined,
           selection: TextSelection.collapsed(offset: combined.length),
@@ -166,7 +172,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       }
     } catch (error) {
       debugPrint('Image pick error: $error');
-      if (mounted) _showSnackBar(l10n.imagePickError);
+      if (mounted) {
+        AppToast.error(context, l10n.imagePickError);
+      }
     }
   }
 
@@ -183,7 +191,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     }
 
     if (prompt.isEmpty && form.imagePaths.isEmpty) {
-      _showSnackBar(l10n.emptyInputError);
+      if (!mounted) return;
+      AppToast.warning(context, l10n.emptyInputError);
       return;
     }
 
@@ -192,7 +201,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       if (!mounted) return;
       final earned = await AdRewardSheet.show(context);
       if (!mounted || !earned) return;
-      _showSnackBar(l10n.adRewardGranted);
+      AppToast.success(context, l10n.adRewardGranted);
     }
 
     await ref
@@ -219,12 +228,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────
-
-  void _showSnackBar(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
 
   String _mapFailureMessage(AppLocalizations l10n, Object error) {
     if (error is ChatFailure) {
@@ -260,7 +263,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         next.whenOrNull(
           error: (error, _) {
             if (!mounted) return;
-            _showSnackBar(_mapFailureMessage(l10n, error));
+            AppToast.error(context, _mapFailureMessage(l10n, error));
           },
         );
       },
@@ -271,12 +274,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       next.whenOrNull(
         data: (saved) {
           if (!mounted || !saved || prev?.valueOrNull == true) return;
-          _showSnackBar(l10n.recipeSavedSuccess);
+          AppToast.success(context, l10n.recipeSavedSuccess);
           _onNewRecipe();
         },
         error: (error, _) {
           if (!mounted) return;
-          _showSnackBar(_mapFailureMessage(l10n, error));
+          AppToast.error(context, _mapFailureMessage(l10n, error));
         },
       );
     });
@@ -328,7 +331,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               onWatchAd: () async {
                 final earned = await AdRewardSheet.show(context);
                 if (!mounted || !earned) return;
-                _showSnackBar(l10n.adRewardGranted);
+                AppToast.success(context, l10n.adRewardGranted);
               },
             ),
           ],

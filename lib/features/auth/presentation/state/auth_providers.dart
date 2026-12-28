@@ -13,8 +13,16 @@ import '../../domain/usecases/sign_up_with_email_use_case.dart';
 import '../../domain/usecases/update_user_profile_use_case.dart';
 import '../../domain/usecases/watch_auth_state_use_case.dart';
 
+final googleWebClientIdProvider = Provider<String>((ref) => '');
+
+final googleIosClientIdProvider = Provider<String>((ref) => '');
+
 final authRemoteDataSourceProvider = Provider<AuthRemoteDataSource>((ref) {
-  return AuthRemoteDataSourceImpl(supabaseClient: Supabase.instance.client);
+  return AuthRemoteDataSourceImpl(
+    supabaseClient: Supabase.instance.client,
+    googleWebClientId: ref.watch(googleWebClientIdProvider),
+    googleIosClientId: ref.watch(googleIosClientIdProvider),
+  );
 });
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {

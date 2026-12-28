@@ -17,6 +17,19 @@ import '../../domain/repositories/chat_repository.dart';
 import '../../domain/usecases/generate_recipe_use_case.dart';
 import '../../domain/usecases/save_recipe_use_case.dart';
 
+// ── Input Limits (token cost control) ─────────────────────────────────
+
+abstract final class RecipeInputLimits {
+  static const int maxPromptLength = 400;
+  static const int maxImprovePromptLength = 250;
+}
+
+String _clampPrompt(String prompt, int maxLength) {
+  final trimmed = prompt.trim();
+  if (trimmed.length <= maxLength) return trimmed;
+  return trimmed.substring(0, maxLength);
+}
+
 // ── DI Providers ──────────────────────────────────────────────────────
 
 final apiBaseUrlProvider = Provider<String>((ref) {
@@ -199,6 +212,7 @@ class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
   }
 
   Future<void> generate({required String prompt}) async {
+    final safePrompt = _clampPrompt(prompt, RecipeInputLimits.maxPromptLength);
     final form = ref.read(recipeGeneratorFormProvider);
     // A new generation from the form always starts a fresh session so an
     // expired or completed session_id is never reused.
@@ -222,7 +236,7 @@ class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
         result = await ref
             .read(generateRecipeFromImageUseCaseProvider)
             .call(
-              prompt: prompt,
+              prompt: safePrompt,
               imagePath: form.imagePaths.first,
               sessionId: _sessionId,
               context: initialContext,
@@ -231,7 +245,7 @@ class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
         result = await ref
             .read(generateRecipeFromTextUseCaseProvider)
             .call(
-              prompt: prompt,
+              prompt: safePrompt,
               sessionId: _sessionId,
               context: initialContext,
             );
@@ -251,6 +265,10 @@ class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
 
   /// Sends only the improvement prompt along with the active session id.
   Future<void> improve({required String prompt}) async {
+    final safePrompt = _clampPrompt(
+      prompt,
+      RecipeInputLimits.maxImprovePromptLength,
+    );
     final previous = state;
     _lastSavedRecipeId = null;
     ref.read(recipeSaveNotifierProvider.notifier).reset();
@@ -260,7 +278,7 @@ class RecipeGeneratorNotifier extends AsyncNotifier<RecipeGenerationResult?> {
     try {
       final result = await ref
           .read(generateRecipeFromTextUseCaseProvider)
-          .call(prompt: prompt, sessionId: _sessionId);
+          .call(prompt: safePrompt, sessionId: _sessionId);
       _sessionId = result.sessionId;
       await _autoSaveIfValid(result);
       state = AsyncValue.data(result);

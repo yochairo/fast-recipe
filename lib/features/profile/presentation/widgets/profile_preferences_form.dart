@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../auth/domain/entities/user_preferences.dart';
 import '../../../auth/domain/entities/user_profile.dart';
 
@@ -319,12 +320,7 @@ class _ProfilePreferencesFormState
       await widget.onSave(updatedProfile);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error.toString()),
-          backgroundColor: context.appColors.error,
-        ),
-      );
+      AppToast.error(context, error.toString());
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);

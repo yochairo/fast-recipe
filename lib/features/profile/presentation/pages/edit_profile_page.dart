@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../auth/presentation/state/auth_providers.dart';
 import '../widgets/profile_preferences_form.dart';
 
@@ -49,12 +50,7 @@ class EditProfilePage extends ConsumerWidget {
                       .read(authNotifierProvider.notifier)
                       .updateProfile(updatedProfile);
                   if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(l10n.profileUpdatedSuccess),
-                      backgroundColor: colors.success,
-                    ),
-                  );
+                  AppToast.success(context, l10n.profileUpdatedSuccess);
                   Navigator.pop(context);
                 },
               ),
